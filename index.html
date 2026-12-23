@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +8,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Fraunces (Editorial Display), DM Sans (UI), JetBrains Mono (Precision Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -19,15 +19,21 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            slatebg: '#0B1120',
-            slatecard: '#111827',
-            slateborder: '#1E293B',
-            goldcurve: '#F59E0B',
-            teallive: '#06B6D4',
+            cream: '#F7F5F0',
+            espresso: '#141210',
+            espressocard: '#1C1917',
+            espressoborder: '#2E2925',
+            honey: '#D97706',
+            botanical: '#0F766E',
+          },
+          boxShadow: {
+            soft: '0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px rgba(28, 25, 23, 0.04)',
+            cardhover: '0 4px 18px rgba(28, 25, 23, 0.07)',
           }
         }
       }
@@ -35,7 +41,13 @@
   </script>
 
   <style>
-    /* Custom subtle scrollbars for industrial SaaS feel */
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    /* Subtle warm scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -44,76 +56,93 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #D6D3CD;
       border-radius: 9999px;
     }
-    html:not(.dark) ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #3F3A36;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
     .pulse-dot {
-      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      animation: pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
     @keyframes pulse-ring {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot, .animate-pulse {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-cream text-stone-900 dark:bg-espresso dark:text-stone-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
 
-  <!-- TOP NAVIGATION / CONTROL BAR -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-[#1E293B] bg-white/90 dark:bg-[#0B1120]/95 backdrop-blur-md">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-espressoborder bg-cream/85 dark:bg-espresso/90 backdrop-blur-md">
+    <div class="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Brewery Selector -->
       <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2.5">
-          <!-- FermentSense Logo Mark -->
-          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-teal-500 p-[1.5px] shadow-md shadow-amber-500/10 flex-shrink-0">
-            <div class="w-full h-full rounded-[7px] bg-slate-900 flex items-center justify-center">
-              <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="flex items-center gap-3">
+          <!-- Warm Craft-Precision Logo Mark -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-teal-700 p-[1.5px] shadow-soft flex-shrink-0">
+            <div class="w-full h-full rounded-[10.5px] bg-stone-900 flex items-center justify-center">
+              <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 17c3.5 0 5-10 9-10s5.5 10 9 10" />
-                <circle cx="12" cy="7" r="2" fill="#06B6D4" stroke="none" />
+                <circle cx="12" cy="7" r="2.2" fill="#2DD4BF" stroke="none" />
               </svg>
             </div>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">FermentSense</span>
-              <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Golden Curve AI</span>
+              <span class="font-display font-bold text-lg tracking-tight text-stone-900 dark:text-stone-50">FermentSense</span>
+              <span class="hidden sm:inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100/90 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/25">Golden Curve AI</span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Digital Twin Control Tower</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 leading-tight">Craft Fermentation Intelligence</p>
           </div>
         </div>
 
-        <div class="hidden md:block h-7 w-px bg-slate-200 dark:bg-slate-800"></div>
+        <div class="hidden md:block h-7 w-px bg-stone-200 dark:bg-stone-800"></div>
 
         <!-- Brewery Selector Dropdown -->
         <div class="relative">
-          <select id="brewerySelect" aria-label="Select Brewery" class="text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#111827] border border-slate-300 dark:border-[#1E293B] rounded-lg px-3 py-1.5 pr-8 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 cursor-pointer">
+          <select id="brewerySelect" aria-label="Select Brewery" class="min-h-[38px] text-xs sm:text-sm font-medium bg-white dark:bg-espressocard border border-stone-200 dark:border-espressoborder rounded-xl px-3.5 py-2 pr-8 text-stone-800 dark:text-stone-100 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 cursor-pointer transition-colors">
             <option value="karakoy">Karaköy Craft Lab — EU Pilot (15-BBL)</option>
             <option value="anadolu">Anadolu Regional — 45-BBL</option>
           </select>
         </div>
 
-        <!-- Live Status Pill -->
-        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-mono">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-          <span>Digital Twin Active · Synced <span id="syncSeconds">4</span>s ago</span>
+        <!-- Subtle Live Sync Status -->
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-espressocard border border-stone-200/90 dark:border-espressoborder text-stone-600 dark:text-stone-300 text-xs shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot" aria-hidden="true"></span>
+          <span>Twin Live · Synced <span id="syncSeconds" class="font-mono tabular-nums font-medium text-stone-900 dark:text-stone-100">4</span>s ago</span>
         </div>
       </div>
 
-      <!-- Right Controls: Time Range, Simulate Drift, Fleet Overview, Theme Toggle -->
+      <!-- Right Controls -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <!-- Time-range Toggle -->
-        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-[#111827] p-0.5 border border-slate-200 dark:border-[#1E293B]" role="group" aria-label="Time Range">
-          <button data-range="24h" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">24h</button>
-          <button data-range="7d" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">7d</button>
-          <button data-range="full" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Full Ferment</button>
+        <!-- Unit System Toggle -->
+        <div class="inline-flex rounded-xl bg-stone-200/70 dark:bg-espressocard p-1 border border-stone-200/80 dark:border-espressoborder" role="group" aria-label="Unit System">
+          <button data-unit="eu" class="unit-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">°P / °C</button>
+          <button data-unit="us" class="unit-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">SG / °F</button>
+        </div>
+
+        <!-- Time-Range Toggle -->
+        <div class="inline-flex rounded-xl bg-stone-200/70 dark:bg-espressocard p-1 border border-stone-200/80 dark:border-espressoborder" role="group" aria-label="Time Range">
+          <button data-range="24h" class="range-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">24h</button>
+          <button data-range="7d" class="range-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">7d</button>
+          <button data-range="full" class="range-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer">Full Ferment</button>
         </div>
 
         <!-- Simulate Adjunct Drift Button -->
-        <button id="simulateDriftBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border-amber-500/40">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="simulateDriftBtn" class="min-h-[38px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-300/80 dark:border-amber-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -122,28 +151,26 @@
         </button>
 
         <!-- Multi-Tank Fleet Overview Toggle -->
-        <button id="fleetToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/35 transition-all cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
+        <button id="fleetToggleBtn" class="min-h-[38px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
           </svg>
-          <span id="fleetToggleLabel">Multi-Tank Fleet Overview</span>
+          <span id="fleetToggleLabel">Cellar Fleet (8)</span>
         </button>
 
-        <!-- Light / Dark Theme Toggle -->
-        <button id="themeToggleBtn" aria-label="Toggle Light/Dark Mode" class="p-1.5 rounded-lg bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#1E293B] text-slate-600 dark:text-slate-300 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer">
-          <!-- Sun icon (shown in dark mode) -->
-          <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Warm Light / Espresso Dark Theme Toggle -->
+        <button id="themeToggleBtn" aria-label="Toggle Light and Dark Theme" class="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl bg-white dark:bg-espressocard border border-stone-200 dark:border-espressoborder text-stone-600 dark:text-stone-300 hover:text-amber-600 dark:hover:text-amber-400 shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
             <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
@@ -151,204 +178,215 @@
     </div>
   </header>
 
-  <!-- MAIN CONTENT WRAPPER -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ========================================================= -->
-    <!-- VIEW 1: 3-COLUMN SINGLE-TANK CONTROL TOWER                -->
+    <!-- VIEW 1: 3-COLUMN SINGLE-TANK STUDIO                       -->
     <!-- ========================================================= -->
-    <div id="controlTowerView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="controlTowerView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- LEFT RAIL: RECIPE & LOT SELECTOR (3 cols on lg) -->
-      <aside class="lg:col-span-3 flex flex-col gap-3">
+      <!-- LEFT RAIL: ACTIVE BATCHES & RECIPES (3 cols) -->
+      <aside class="lg:col-span-3 flex flex-col gap-4" aria-label="Active Recipes and Lots">
         <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Recipes &amp; Lots</h2>
-          <span id="breweryVolumeBadge" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">15-BBL · 4 Active</span>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Active Cellar Batches</h2>
+          <span id="breweryVolumeBadge" class="text-xs font-medium text-teal-700 dark:text-teal-400">15-BBL · 4 Active</span>
         </div>
 
-        <!-- Recipe Cards Container -->
-        <div id="recipeList" class="flex flex-col gap-2.5">
-          <!-- Dynamically populated by JS -->
-        </div>
+        <!-- Recipe Cards -->
+        <div id="recipeList" class="flex flex-col gap-3"></div>
 
-        <!-- Edge Hardware / Twin Differentiator Mini Card -->
-        <div class="mt-1 rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Twin Engine Mode</span>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">PROACTIVE</span>
+        <!-- Editorial Note Card -->
+        <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white/80 dark:bg-espressocard/80 p-4 shadow-soft">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-stone-800 dark:text-stone-200">How Golden Curve Works</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Proactive</span>
           </div>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Pre-brew refractometer &amp; adjunct chemistry profiling feeds the <span class="text-amber-600 dark:text-amber-400 font-medium">Golden Curve</span> kinetic model—preventing off-spec batches before drift occurs.
+          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+            Pre-brew refractometer and adjunct chemistry scans feed your <span class="text-amber-700 dark:text-amber-400 font-semibold">Golden Curve</span> kinetic model—compensating for seasonal harvest drift before fermentation stalls.
           </p>
         </div>
       </aside>
 
-      <!-- CENTER STAGE: GOLDEN CURVE DIGITAL TWIN CHART (6 cols on lg) -->
-      <section class="lg:col-span-6 flex flex-col gap-4">
-        <!-- Top KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gravity</p>
-            <p id="kpiGravity" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">9.4 °P</p>
-            <p id="kpiSG" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">SG 1.038</p>
+      <!-- CENTER STAGE: GOLDEN CURVE CHART + LIVE SENSORS (6 cols) -->
+      <section class="lg:col-span-6 flex flex-col gap-5">
+        <!-- Clean KPI Metric Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-3.5 shadow-soft">
+            <p class="text-xs text-stone-500 dark:text-stone-400 font-medium">Gravity</p>
+            <p id="kpiGravity" class="text-lg font-mono tabular-nums font-bold text-stone-900 dark:text-stone-50 mt-1">9.4 °P</p>
+            <p id="kpiSG" class="text-xs font-mono tabular-nums text-teal-700 dark:text-teal-400 mt-0.5">SG 1.038</p>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Temperature</p>
-            <p id="kpiTemp" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">21.4 °C</p>
-            <p id="kpiTempTarget" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Target 21.0°C</p>
+          <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-3.5 shadow-soft">
+            <p class="text-xs text-stone-500 dark:text-stone-400 font-medium">Temperature</p>
+            <p id="kpiTemp" class="text-lg font-mono tabular-nums font-bold text-stone-900 dark:text-stone-50 mt-1">21.4 °C</p>
+            <p id="kpiTempTarget" class="text-xs font-mono tabular-nums text-stone-500 dark:text-stone-400 mt-0.5">Target 21.0°C</p>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Inline pH</p>
-            <p id="kpiPH" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">4.32</p>
-            <p class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">In Envelope</p>
+          <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-3.5 shadow-soft">
+            <p class="text-xs text-stone-500 dark:text-stone-400 font-medium">Inline pH</p>
+            <p id="kpiPH" class="text-lg font-mono tabular-nums font-bold text-stone-900 dark:text-stone-50 mt-1">4.32</p>
+            <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">In Envelope</p>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Dissolved O₂</p>
-            <p id="kpiDO" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">18 ppb</p>
-            <p id="kpiDOCeiling" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Max 35 ppb</p>
+          <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-3.5 shadow-soft">
+            <p class="text-xs text-stone-500 dark:text-stone-400 font-medium">Dissolved O₂</p>
+            <p id="kpiDO" class="text-lg font-mono tabular-nums font-bold text-stone-900 dark:text-stone-50 mt-1">18 ppb</p>
+            <p id="kpiDOCeiling" class="text-xs font-mono tabular-nums text-stone-500 dark:text-stone-400 mt-0.5">Max 35 ppb</p>
           </div>
-          <div class="col-span-2 sm:col-span-1 rounded-xl border border-amber-500/35 bg-amber-500/5 dark:bg-amber-500/10 p-3">
-            <p class="text-[11px] text-amber-700 dark:text-amber-300 font-medium">Golden Match</p>
-            <p id="kpiMatch" class="text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5">94.8%</p>
-            <p id="kpiMatchStatus" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Twin Locked</p>
+          <div class="col-span-2 sm:col-span-1 rounded-2xl border border-amber-300/70 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 p-3.5 shadow-soft">
+            <p class="text-xs text-amber-800 dark:text-amber-300 font-medium">Golden Match</p>
+            <p id="kpiMatch" class="text-lg font-mono tabular-nums font-bold text-amber-700 dark:text-amber-400 mt-1">97.6%</p>
+            <p id="kpiMatchStatus" class="text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">Twin Locked</p>
           </div>
         </div>
 
-        <!-- Main Chart Card -->
-        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 sm:p-5 flex flex-col gap-3">
-          <!-- Chart Header & Metric Tabs -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Primary Golden Curve Chart Card -->
+        <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-5 sm:p-6 shadow-soft flex flex-col gap-4">
+          <!-- Chart Header -->
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <h1 id="chartTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Belgian Tripel — Golden Curve Twin</h1>
-                <span id="chartTankPill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">FV-02 · Lot #BT-112</span>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 id="chartTitle" class="font-display text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-50 tracking-tight">Belgian Tripel</h1>
+                <span id="chartTankPill" class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700">FV-02 · Lot #BT-112</span>
               </div>
-              <p id="chartSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Adjunct: Local raw Anatolian blossom honey (Brix/invert sugar &amp; diastatic drift)</p>
+              <p id="chartSubtitle" class="text-sm text-stone-500 dark:text-stone-400 mt-1">Local raw Anatolian blossom honey (Brix/invert sugar &amp; diastatic drift)</p>
             </div>
 
-            <!-- Metric Selector Tabs -->
-            <div class="inline-flex rounded-lg bg-slate-100 dark:bg-[#0B1120] p-0.5 border border-slate-200 dark:border-[#1E293B]">
-              <button data-metric="gravity" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Gravity (°P)</button>
-              <button data-metric="temp" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Temp (°C)</button>
-              <button data-metric="ph" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">pH</button>
-              <button data-metric="do" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">DO (ppb)</button>
+            <!-- Action Pills -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="legacyToggleBtn" class="min-h-[34px] flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-stone-50 dark:bg-stone-900 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" title="Compare basic temp/gravity monitors vs. FermentSense AI">
+                <span id="legacyToggleDot" class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                <span id="legacyToggleLabel">View: FermentSense AI</span>
+              </button>
+
+              <button id="openCertBtn" class="min-h-[34px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 15l-3.5 2 1-4-3-2.5 4-.5L12 6l1.5 4 4 .5-3 2.5 1 4z"></path>
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                </svg>
+                <span>QA Certificate</span>
+              </button>
             </div>
           </div>
 
-          <!-- Custom Legend -->
-          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400 pt-1">
-            <div class="flex items-center gap-1.5">
-              <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-500"></span>
-              <span>Golden Curve (Target Twin)</span>
+          <!-- Metric Selector + Legend Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-4 text-xs text-stone-600 dark:text-stone-400">
+              <div id="legendGolden" class="flex items-center gap-2">
+                <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-600 dark:border-amber-400"></span>
+                <span class="font-medium">Golden Curve</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0.5 bg-teal-700 dark:bg-teal-400 rounded-full"></span>
+                <span class="font-medium">Live Telemetry</span>
+              </div>
+              <div id="legendCone" class="flex items-center gap-2">
+                <span id="coneLegendSwatch" class="w-3.5 h-3 rounded bg-emerald-500/20 border border-emerald-600/40"></span>
+                <span id="coneLegendLabel" class="font-medium">AI Prediction Band</span>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-4 h-0.5 bg-cyan-500 rounded"></span>
-              <span>Actual Tank Telemetry</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span id="coneLegendSwatch" class="w-3.5 h-3 rounded-sm bg-emerald-500/25 border border-emerald-500/50"></span>
-              <span id="coneLegendLabel">AI-Standardized Prediction Band</span>
+
+            <div class="inline-flex rounded-xl bg-stone-100 dark:bg-stone-900 p-1 border border-stone-200/80 dark:border-espressoborder" role="tablist" aria-label="Chart Metric">
+              <button data-metric="gravity" id="metricTabGravity" class="metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm cursor-pointer">Gravity (°P)</button>
+              <button data-metric="temp" id="metricTabTemp" class="metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">Temp (°C)</button>
+              <button data-metric="ph" class="metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">pH</button>
+              <button data-metric="do" class="metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">DO (ppb)</button>
             </div>
           </div>
 
-          <!-- Chart.js Canvas Container -->
+          <!-- Legacy Mode Banner -->
+          <div id="legacyBanner" class="hidden rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-100/90 dark:bg-stone-900 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-stone-700 dark:text-stone-300">
+              <strong class="text-stone-900 dark:text-stone-100">Legacy Monitor View (AccuBrew / PLAATO):</strong> Raw telemetry only — Golden Curve target, adjunct compensation, and drift forecast hidden.
+            </span>
+            <button id="exitLegacyBtn" class="font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer">Restore FermentSense AI →</button>
+          </div>
+
+          <!-- Chart.js Canvas -->
           <div class="relative w-full h-[300px] sm:h-[330px]">
             <canvas id="goldenCurveChart"></canvas>
           </div>
 
-          <!-- Interactive Fermentation Checkpoints Bar -->
-          <div class="pt-2 border-t border-slate-200 dark:border-[#1E293B]">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Interactive Lot Checkpoints (Click to Inspect)</span>
-              <span class="text-[11px] font-mono text-slate-400">Refractometer &amp; Kinetic Log</span>
+          <!-- Interactive Fermentation Checkpoints -->
+          <div class="pt-4 border-t border-stone-100 dark:border-stone-800">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold text-stone-700 dark:text-stone-300">Fermentation Milestones</span>
+              <span class="text-xs text-stone-400">Click any step to inspect lab notes</span>
             </div>
-            <div id="checkpointButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <!-- Populated by JS -->
-            </div>
-            <!-- Selected Checkpoint Inline Callout -->
-            <div id="checkpointDetail" class="mt-2.5 rounded-lg bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#1E293B] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <!-- Populated by JS -->
-            </div>
+            <div id="checkpointButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div id="checkpointDetail" class="mt-3 rounded-xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200/70 dark:border-espressoborder p-3.5"></div>
           </div>
         </div>
 
-        <!-- COMPACT LIVE SENSOR TELEMETRY WINDOW (STARTER KIT A) -->
-        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
-            <div class="flex items-center gap-2">
-              <span id="sensorWindowPulse" class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-100">Live Sensor Telemetry — Starter Kit A</h2>
-              <span id="sensorWindowTank" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">FV-02 · Belgian Tripel</span>
+        <!-- LIVE SENSOR TELEMETRY (STARTER KIT A) -->
+        <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-5 shadow-soft flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-stone-800">
+            <div class="flex items-center gap-2.5">
+              <span id="sensorWindowPulse" class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot" aria-hidden="true"></span>
+              <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Live Sensor Telemetry — Starter Kit A</h2>
+              <span id="sensorWindowTank" class="text-xs font-mono px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">FV-02 · Belgian Tripel</span>
             </div>
             <div class="flex items-center gap-2">
-              <span id="sensorHealthBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">9/9 Online</span>
-              <button id="popOutSensorsBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <span id="sensorHealthBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">9/9 Online</span>
+              <button id="popOutSensorsBtn" class="min-h-[32px] flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="15 3 21 3 21 9"></polyline>
                   <polyline points="9 21 3 21 3 15"></polyline>
                   <line x1="21" y1="3" x2="14" y2="10"></line>
                   <line x1="3" y1="21" x2="10" y2="14"></line>
                 </svg>
-                <span>Pop Out</span>
+                <span>Expand</span>
               </button>
             </div>
           </div>
 
-          <!-- Compact Sensor Grid (Populated by JS) -->
-          <div id="compactSensorContent" class="flex flex-col gap-3"></div>
+          <div id="compactSensorContent" class="flex flex-col gap-4"></div>
         </div>
       </section>
 
-      <!-- RIGHT RAIL: ACTION PREVENTION & STANDARDIZATION SPECS (3 cols on lg) -->
-      <aside class="lg:col-span-3 flex flex-col gap-4">
+      <!-- RIGHT RAIL: ACTION PREVENTION & SPECS (3 cols) -->
+      <aside class="lg:col-span-3 flex flex-col gap-5">
 
-        <!-- ACTION PREVENTION ENGINE CARD -->
-        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Action Prevention Engine</h2>
-            </div>
-            <span id="batchStatusBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">Standardized · Locked</span>
+        <!-- ACTION PREVENTION ENGINE -->
+        <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-5 shadow-soft flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Action Prevention</h2>
+            <span id="batchStatusBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">Standardized</span>
           </div>
 
-          <!-- One-Click AI Mitigation Toggle & Spoilage Savings Banner -->
-          <div id="mitigationBox" class="rounded-lg p-3 border transition-all bg-emerald-500/10 border-emerald-500/30">
+          <!-- One-Click AI Mitigation & Protected Savings -->
+          <div id="mitigationBox" class="rounded-xl p-4 border transition-all bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div>
-                <p class="text-[11px] font-medium text-slate-600 dark:text-slate-300">Projected Spoilage Risk Avoided</p>
-                <p id="savingsValue" class="text-base font-mono font-bold text-emerald-600 dark:text-emerald-400">$18K–$55K / yr protected</p>
+                <p class="text-xs text-stone-600 dark:text-stone-300">Spoilage Risk Avoided</p>
+                <p id="savingsValue" class="text-base font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">$18K–$55K / yr protected</p>
               </div>
-              <button id="mitigationToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
-                AI Mitigation: ON
-              </button>
             </div>
-            <p id="mitigationHint" class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+            <button id="mitigationToggleBtn" class="w-full min-h-[38px] mt-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              AI Mitigation: Active
+            </button>
+            <p id="mitigationHint" class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mt-2.5">
               Predicted trajectory is actively compensated back onto the Golden Curve.
             </p>
           </div>
 
-          <!-- Recipe-Specific Alert Cards -->
-          <div id="alertsContainer" class="flex flex-col gap-2.5">
-            <!-- Populated by JS -->
-          </div>
+          <!-- Audit Log -->
+          <div id="auditLogBox" class="rounded-xl border border-stone-200/70 dark:border-espressoborder bg-stone-50 dark:bg-stone-900/70 p-3.5 space-y-1.5"></div>
+
+          <!-- Root-Cause Alerts -->
+          <div id="alertsContainer" class="flex flex-col gap-3"></div>
         </div>
 
-        <!-- STANDARDIZATION SPECS CARD (Tabbed) -->
-        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Standardization Specs</h2>
+        <!-- STANDARDIZATION SPECS -->
+        <div class="rounded-2xl border border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard p-5 shadow-soft flex flex-col gap-3.5">
+          <h2 class="text-sm font-semibold text-stone-900 dark:text-stone-100">Standardization Specs</h2>
 
-          <!-- Tabs -->
-          <div class="grid grid-cols-3 rounded-lg bg-slate-100 dark:bg-[#0B1120] p-0.5 border border-slate-200 dark:border-[#1E293B]">
-            <button data-spec="intake" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Adjunct Intake</button>
-            <button data-spec="envelope" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Target Envelope</button>
-            <button data-spec="sensors" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Sensors &amp; Twin</button>
+          <div class="grid grid-cols-3 rounded-xl bg-stone-100 dark:bg-stone-900 p-1 border border-stone-200/80 dark:border-espressoborder" role="tablist">
+            <button data-spec="intake" class="spec-tab px-2 py-1.5 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm cursor-pointer">Intake</button>
+            <button data-spec="envelope" class="spec-tab px-2 py-1.5 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">Envelope</button>
+            <button data-spec="sensors" class="spec-tab px-2 py-1.5 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">Probes</button>
           </div>
 
-          <!-- Tab Content -->
-          <div id="specContent" class="text-xs space-y-2.5">
-            <!-- Populated by JS -->
-          </div>
+          <div id="specContent" class="text-xs space-y-3"></div>
         </div>
 
       </aside>
@@ -357,74 +395,93 @@
     <!-- ========================================================= -->
     <!-- VIEW 2: MULTI-TANK FLEET OVERVIEW (8 TANKS)               -->
     <!-- ========================================================= -->
-    <div id="fleetOverviewView" class="hidden flex-col gap-5">
-      <!-- Pitch Proof Comparison Banner -->
-      <div class="rounded-xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-amber-500/5 to-emerald-500/10 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div id="fleetOverviewView" class="hidden flex-col gap-6">
+      <div class="rounded-2xl border border-stone-200/90 dark:border-espressoborder bg-white dark:bg-espressocard p-6 shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold">Why FermentSense Wins</span>
-            <span id="fleetBreweryName" class="text-xs font-mono text-slate-500 dark:text-slate-400">Karaköy Craft Lab — 8 Active Cellar Tanks</span>
+          <div class="flex flex-wrap items-center gap-2.5 mb-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">Why FermentSense Wins</span>
+            <span id="fleetBreweryName" class="text-xs font-medium text-stone-500 dark:text-stone-400">Karaköy Craft Lab — 8 Active Cellar Tanks</span>
           </div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Chemistry + Adjunct Digital Twin vs. Basic Temp/Gravity Monitors</h2>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl">
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-50">Chemistry + Adjunct Digital Twin vs. Basic Tank Monitors</h2>
+          <p class="text-sm text-stone-600 dark:text-stone-300 mt-1.5 max-w-3xl leading-relaxed">
             Legacy telemetry (AccuBrew, PLAATO) only alerts <em>after</em> gravity stalls. FermentSense profiles raw adjunct lots pre-brew and tracks inline pH, DO, and CO₂ kinetics across every tank—locking 94%+ Golden Curve standardization automatically.
           </p>
         </div>
-        <div class="flex items-center gap-4 flex-shrink-0">
+        <div class="flex items-center gap-5 flex-shrink-0">
           <div class="text-right">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Fleet Golden Match</p>
-            <p class="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">95.4%</p>
+            <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Fleet Golden Match</p>
+            <p id="fleetAvgMatch" class="text-3xl font-mono tabular-nums font-bold text-teal-700 dark:text-teal-400">96.2%</p>
           </div>
-          <button id="backToControlBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity cursor-pointer">
+          <button id="backToControlBtn" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90 transition-opacity cursor-pointer">
             ← Back to Tank Twin
           </button>
         </div>
       </div>
 
-      <!-- 8-Tank Grid -->
-      <div id="fleetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Populated by JS -->
-      </div>
+      <div id="fleetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </div>
 
   </main>
 
-  <!-- POP-OUT FLOATING MODAL FOR LIVE SENSOR TELEMETRY -->
-  <div id="sensorModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4">
-    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] shadow-2xl p-5 flex flex-col gap-4">
-      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot"></span>
+  <!-- EXPANDED SENSOR MODAL -->
+  <div id="sensorModalOverlay" role="dialog" aria-modal="true" aria-labelledby="sensorModalTitle" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 dark:border-espressoborder bg-white dark:bg-espressocard shadow-2xl p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-stone-100 dark:border-stone-800">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot" aria-hidden="true"></span>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Live Sensor Telemetry — Starter Kit A (Expanded)</h3>
-            <p id="modalSensorSubtitle" class="text-xs font-mono text-slate-500 dark:text-slate-400">FV-02 · Belgian Tripel · Lot #BT-112</p>
+            <h3 id="sensorModalTitle" class="font-display text-lg font-bold text-stone-900 dark:text-stone-50">Live Sensor Telemetry — Starter Kit A</h3>
+            <p id="modalSensorSubtitle" class="text-xs font-mono text-stone-500 dark:text-stone-400">FV-02 · Belgian Tripel · Lot #BT-112</p>
           </div>
         </div>
-        <button id="closeSensorModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
-          Close ✕
+        <button id="closeSensorModalBtn" class="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer">
+          Close
         </button>
       </div>
       <div id="modalSensorContent" class="flex flex-col gap-4"></div>
     </div>
   </div>
 
-  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <!-- GOLDEN CURVE COMPLIANCE CERTIFICATE MODAL -->
+  <div id="certModalOverlay" role="dialog" aria-modal="true" aria-labelledby="certModalTitle" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-white dark:bg-espressocard shadow-2xl p-6 flex flex-col gap-5">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-stone-100 dark:border-stone-800">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">Golden Curve™ Standardization Record</span>
+          <h3 id="certModalTitle" class="font-display text-xl font-bold text-stone-900 dark:text-stone-50 mt-2">Batch Compliance Certificate</h3>
+          <p id="certSubtitle" class="text-xs font-mono text-stone-500 dark:text-stone-400 mt-0.5">Karaköy Craft Lab · FV-02 · Lot #BT-112</p>
+        </div>
+        <button id="closeCertModalBtn" class="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer">
+          Close
+        </button>
+      </div>
+      <div id="certBody" class="space-y-4"></div>
+      <div class="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+        <span id="certHash" class="text-xs font-mono text-stone-400">Twin Hash: FS-2026-BT112-976</span>
+        <button id="copyCertBtn" class="min-h-[38px] px-4 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white transition-colors cursor-pointer">
+          Copy QA Summary
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
   <script>
     // =========================================================================
-    // 1. MOCK TELEMETRY DATA (4 CORE RECIPES + 4 ADDITIONAL FLEET TANKS)
+    // 1. BREWERY & RECIPE TELEMETRY DATASETS
     // =========================================================================
     const BREWERIES = {
       karakoy: {
         name: 'Karaköy Craft Lab — EU Pilot',
-        volume: '15-BBL',
-        savingsRange: '$18K–$32K / yr protected',
-        perBatchRisk: '$4,800 batch value protected'
+        sizeLabel: '15-BBL · 4 Active',
+        savingsProtected: '$18K–$55K / yr protected',
+        perBatchRisk: '$4,800 batch at risk'
       },
       anadolu: {
         name: 'Anadolu Regional — 45-BBL',
-        volume: '45-BBL',
-        savingsRange: '$55K–$140K / yr protected',
-        perBatchRisk: '$16,500 batch value protected'
+        sizeLabel: '45-BBL · 4 Active',
+        savingsProtected: '$55K–$140K / yr protected',
+        perBatchRisk: '$14,500 batch at risk'
       }
     };
 
@@ -432,18 +489,19 @@
       {
         id: 'tripel',
         name: 'Belgian Tripel',
-        lotId: 'Lot #BT-112',
         tank: 'FV-02',
+        lotId: 'Lot #BT-112',
         day: 4,
-        totalDays: 14,
+        totalDays: 10,
         currentHour: 96,
-        adjunctShort: 'Local raw Anatolian blossom honey',
+        currentIdx: 4,
+        adjunctShort: 'Anatolian Blossom Honey',
         adjunctFull: 'Local raw Anatolian blossom honey (Brix/invert sugar & diastatic drift)',
-        predictedABV: '8.9%',
-        predictedFG: '1.010',
-        baseMatch: 94.8,
-        driftedMatch: 81.2,
+        predictedABV: '8.9% ABV (±0.08%)',
+        predictedFG: '2.1 °P',
+        baseMatch: 95.2,
         mitigatedMatch: 97.6,
+        driftedMatch: 82.4,
         kpis: {
           gravityP: 9.4,
           sg: '1.038',
@@ -453,452 +511,498 @@
           doPpb: 18,
           doMax: '35 ppb'
         },
-        hours: [0, 12, 24, 36, 48, 54, 60, 72, 84, 96, 120, 144, 168, 216, 264, 336],
-        currentIdx: 9, // Hour 96
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240],
         series: {
           gravity: {
             unit: '°P',
-            golden: [19.8, 19.6, 18.8, 17.1, 15.0, 14.0, 13.1, 11.4, 10.2, 9.2, 6.8, 5.1, 3.9, 3.0, 2.7, 2.6],
-            actual: [19.8, 19.6, 18.9, 17.3, 15.2, 14.3, 13.4, 11.7, 10.5, 9.4, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 9.4, 8.6, 7.9, 7.4, 6.9, 6.6, 6.5],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 9.4, 7.6, 6.4, 5.5, 4.9, 4.6, 4.5],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 9.4, 7.1, 5.4, 4.2, 3.3, 3.0, 2.9],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 9.4, 6.5, 4.8, 3.6, 2.8, 2.5, 2.4]
+            golden:    [18.8, 16.5, 13.8, 11.2, 9.2, 7.1, 5.2, 3.8, 2.8, 2.3, 2.1],
+            actual:    [18.8, 16.7, 14.0, 11.4, 9.4, null, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, 9.4, 7.5, 5.6, 4.1, 3.1, 2.6, 2.3],
+            mitLow:    [null, null, null, null, 9.4, 6.8, 4.9, 3.5, 2.6, 2.1, 1.9],
+            driftHigh: [null, null, null, null, 9.4, 8.9, 8.2, 7.6, 7.1, 6.8, 6.5],
+            driftLow:  [null, null, null, null, 9.4, 8.1, 7.2, 6.4, 5.8, 5.4, 5.1]
           },
           temp: {
             unit: '°C',
-            golden: [18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.2, 21.5, 21.8, 22.0, 22.5, 23.0, 23.0, 18.0, 4.0, 1.5],
-            actual: [18.5, 19.1, 19.6, 20.2, 20.7, 21.1, 21.4, 21.6, 21.5, 21.4, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 21.4, 20.8, 20.4, 20.1, 19.5, 6.0, 2.5],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 21.4, 19.6, 19.1, 18.8, 17.5, 4.0, 1.5],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 21.4, 22.8, 23.2, 23.2, 18.4, 4.2, 1.8],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 21.4, 22.2, 22.7, 22.7, 17.6, 3.8, 1.2]
+            golden:    [19.0, 20.0, 20.6, 21.0, 21.4, 21.8, 22.0, 22.0, 18.0, 4.0, 2.0],
+            actual:    [19.0, 20.1, 20.7, 21.1, 21.4, null, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, 21.4, 22.0, 22.2, 22.2, 18.4, 4.5, 2.4],
+            mitLow:    [null, null, null, null, 21.4, 21.5, 21.7, 21.8, 17.6, 3.5, 1.6],
+            driftHigh: [null, null, null, null, 21.4, 21.1, 20.4, 19.9, 19.6, 19.2, 19.0],
+            driftLow:  [null, null, null, null, 21.4, 20.5, 19.8, 19.2, 18.8, 18.4, 18.1]
           },
           ph: {
             unit: 'pH',
-            golden: [5.25, 5.15, 4.92, 4.70, 4.55, 4.48, 4.44, 4.38, 4.34, 4.30, 4.26, 4.24, 4.22, 4.21, 4.20, 4.20],
-            actual: [5.25, 5.16, 4.94, 4.72, 4.58, 4.50, 4.46, 4.40, 4.35, 4.32, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 4.32, 4.35, 4.38, 4.40, 4.42, 4.42, 4.42],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 4.32, 4.29, 4.30, 4.31, 4.31, 4.31, 4.31],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 4.32, 4.28, 4.26, 4.25, 4.24, 4.23, 4.23],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 4.32, 4.24, 4.22, 4.20, 4.19, 4.18, 4.18]
+            golden:    [5.25, 4.95, 4.62, 4.42, 4.30, 4.24, 4.20, 4.18, 4.17, 4.16, 4.16],
+            actual:    [5.25, 4.97, 4.65, 4.44, 4.32, null, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, 4.32, 4.27, 4.23, 4.21, 4.20, 4.19, 4.19],
+            mitLow:    [null, null, null, null, 4.32, 4.21, 4.17, 4.15, 4.14, 4.13, 4.13],
+            driftHigh: [null, null, null, null, 4.32, 4.38, 4.45, 4.51, 4.56, 4.60, 4.62],
+            driftLow:  [null, null, null, null, 4.32, 4.32, 4.36, 4.40, 4.43, 4.46, 4.48]
           },
           do: {
             unit: 'ppb',
-            golden: [8500, 1200, 45, 22, 18, 28, 20, 16, 15, 14, 12, 12, 11, 10, 10, 10],
-            actual: [8400, 1350, 52, 24, 19, 34, 23, 19, 18, 18, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 18, 48, 52, 55, 58, 60, 62],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 18, 30, 34, 36, 38, 40, 40],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 18, 16, 15, 14, 13, 12, 12],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 18, 11, 10, 10, 9, 9, 9]
+            golden:    [90, 40, 24, 19, 17, 16, 15, 15, 14, 14, 14],
+            actual:    [92, 42, 25, 20, 18, null, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, 18, 19, 18, 18, 17, 17, 17],
+            mitLow:    [null, null, null, null, 18, 14, 13, 12, 12, 11, 11],
+            driftHigh: [null, null, null, null, 18, 34, 46, 54, 60, 65, 68],
+            driftLow:  [null, null, null, null, 18, 26, 35, 41, 46, 50, 52]
           }
         },
         checkpoints: [
-          { hour: 'Hr 0', title: 'Intake Refractometer', brix: '81.4 °Bx', fan: '188 mg/L', viability: '97.2%', note: 'Anatolian honey lot #BT-112 measured +4.2% higher invert sugar & lower moisture than baseline.' },
-          { hour: 'Hr 24', title: 'Lag Phase Exit', brix: '18.9 °P', fan: '164 mg/L', viability: '96.5%', note: 'Clean Belgian Abbey yeast takeoff; ester synthesis aligned within 0.2°C of Golden Curve.' },
-          { hour: 'Hr 54', title: 'Adjunct Kinetic Step', brix: '14.3 °P', fan: '112 mg/L', viability: '94.1%', note: 'Honey dosing complete. AI flagged osmotic stress risk & triggered +180g nutrient +0.6°C step.' },
-          { hour: 'Hr 96', title: 'Diacetyl Rest Prep', brix: '9.4 °P', fan: '74 mg/L', viability: '91.8%', note: 'Attenuation velocity steady at 1.9 °P/day. Recommended 14h extended warm rest before crash.' }
+          { hour: 0, label: 'Hr 00 · Pitch', tag: 'Intake', summary: 'Honey Lot #BT-112 scanned at 81.4 °Brix (-2.1% moisture vs. baseline). Adjusted kettle water & pitch rate +6%.' },
+          { hour: 48, label: 'Hr 48 · High Krausen', tag: 'Kinetics', summary: 'FAN depletion tracked 11% faster than baseline due to invert fructose spike. Yeast vitality healthy.' },
+          { hour: 54, label: 'Hr 54 · Honey Step', tag: 'AI Action', summary: 'Added +180g YAN nutrient & stepped glycol +0.6°C to prevent late-stage stuck attenuation.' },
+          { hour: 96, label: 'Hr 96 · Live Now', tag: 'Verified', summary: 'Attenuation locked within ±0.2 °P of Golden Curve. Diacetyl precursor trending down on schedule.' }
         ],
         alerts: [
           {
             type: 'prevented',
             title: 'Stuck Fermentation Risk Prevented',
-            cause: 'Anatolian blossom honey invert sugar variance (+4.2% Brix) elevated osmotic pressure.',
-            action: 'Applied +180g yeast nutrient & +0.6°C step at Hour 54.'
+            cause: 'Anatolian honey lot fructose/invert sugar variance (+8.4%) accelerating early FAN depletion.',
+            action: '+180g yeast nutrient & +0.6°C glycol step executed at Hour 54.'
           },
           {
             type: 'prevented',
-            title: 'Diacetyl / Off-Flavor Carryover',
-            cause: 'High-gravity adjunct ester load slows VDK reabsorption.',
-            action: 'Extend diacetyl rest by 14h at 23.0°C before cold crash.'
+            title: 'Diacetyl / Off-Flavor Carryover Avoided',
+            cause: 'Elevated gravity tail from blossom honey adjunct increases VDK reduction time.',
+            action: 'Auto-extended diacetyl rest by 14h prior to cold crash.'
           },
           {
             type: 'warning',
-            title: 'Dissolved O₂ Ingress Watch',
-            cause: 'Brief 34 ppb DO spike logged during Hour 54 honey dosing port cycle.',
-            action: 'CO₂ purge cycle verified; DO stabilized back to 18 ppb.'
+            title: 'Monitor DO During Late Adjunct Addition',
+            cause: 'Manual honey dosing port opening historically creates +15–25 ppb O₂ pickup.',
+            action: 'Purge dosing vessel with CO₂ for 45s; optical DO probe actively guarding 35 ppb ceiling.'
           }
         ],
         specs: {
           intake: {
-            lotId: 'BT-112 (Anatolian Blossom Honey)',
-            variance: '+4.2% Brix / -1.8% Moisture',
-            brix: '81.4 °Bx (Refractometer)',
+            lotId: 'BT-112 (Anatolian Honey)',
+            variance: '+8.4% Invert Sugar',
+            brix: '81.4 °Brix · 17.2% H₂O',
             compensation: '+180g YAN · +0.6°C Step',
-            note: 'Pre-brew lot scan detected elevated fructose/glucose ratio; Golden Curve auto-adjusted attenuation slope.'
+            note: 'Pre-brew refractometer & pH check flagged higher wildflower enzyme activity; kinetic twin recalibrated before pitch.'
           },
           envelope: {
-            phRange: '4.18 – 4.38 pH',
-            doCeiling: '35 ppb max (post-lag)',
-            attenuation: '84.5% – 87.0% apparent',
-            lagPhase: '11.5 hrs (Target 12h)',
-            peakRate: '2.1 °P / day',
-            terminalG: '2.6 °P (SG 1.010)'
+            phRange: '4.10 – 4.38 pH',
+            doCeiling: '35 ppb (Post-Ferment)',
+            attenuation: '87% – 89% Apparent',
+            lagPhase: '6.5 hrs (Target < 8h)',
+            peakRate: '2.9 °P / 24h',
+            terminalG: '2.1 °P (1.008 SG)'
           }
         },
         sensors: {
-          tiltAuxTemp: '21.3 °C',
-          co2FlowNormal: '4.8 SLM',
-          co2MassNormal: '528 g/hr',
-          co2FlowDrift: '1.9 SLM',
-          co2MassDrift: '209 g/hr',
-          easyDensDelta: '±0.04 °P',
-          refractometerVal: '81.4 °Bx',
-          refractometerNote: '+4.2% vs baseline',
-          intakePhVal: '5.25 pH',
-          intakePhNote: 'Honey/Wort mix'
+          tiltAuxTemp: '21.3',
+          co2FlowNormal: '18.4 L/min',
+          co2FlowDrift: '9.2 L/min',
+          co2MassNormal: '2.14 kg/hr',
+          co2MassDrift: '1.08 kg/hr',
+          easyDensDelta: '0.02 °P',
+          refractometerVal: '81.4 °Brix',
+          refractometerNote: 'Raw Blossom Honey',
+          intakePhVal: '3.92 pH',
+          intakePhNote: 'Honey Slurry Acid'
         }
       },
       {
         id: 'ipa',
         name: 'West Coast IPA',
-        lotId: 'Lot #WC-409',
         tank: 'FV-01',
-        day: 6,
+        lotId: 'Lot #WC-409',
+        day: 5,
         totalDays: 12,
-        currentHour: 144,
-        adjunctShort: 'Variable Cascade/Citra hop oil',
-        adjunctFull: 'Variable Cascade/Citra hop oil + high-alpha lot variance (hop creep watch)',
-        predictedABV: '6.8%',
-        predictedFG: '1.011',
-        baseMatch: 96.2,
-        driftedMatch: 83.5,
-        mitigatedMatch: 98.1,
+        currentHour: 120,
+        currentIdx: 5,
+        adjunctShort: 'Cascade / Citra Hop Oil',
+        adjunctFull: 'Variable Cascade/Citra hop oil + high-alpha lot variance (hop creep risk)',
+        predictedABV: '6.8% ABV (±0.06%)',
+        predictedFG: '2.6 °P',
+        baseMatch: 94.6,
+        mitigatedMatch: 96.9,
+        driftedMatch: 80.1,
         kpis: {
-          gravityP: 3.8,
-          sg: '1.015',
+          gravityP: 4.8,
+          sg: '1.019',
           temp: 19.6,
           tempTarget: '19.5°C',
-          ph: 4.46,
-          doPpb: 24,
+          ph: 4.41,
+          doPpb: 22,
           doMax: '30 ppb'
         },
-        hours: [0, 12, 24, 36, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288],
-        currentIdx: 8, // Hour 144
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240],
         series: {
           gravity: {
             unit: '°P',
-            golden: [15.6, 15.4, 14.2, 12.1, 9.8, 6.5, 4.7, 4.0, 3.7, 3.2, 2.9, 2.8, 2.8, 2.8, 2.8],
-            actual: [15.6, 15.4, 14.3, 12.3, 10.0, 6.7, 4.9, 4.1, 3.8, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, 3.8, 3.0, 2.1, 1.7, 1.5, 1.4, 1.4],
-            driftLow:  [null, null, null, null, null, null, null, null, 3.8, 2.4, 1.6, 1.2, 1.0, 0.9, 0.9],
-            mitHigh:   [null, null, null, null, null, null, null, null, 3.8, 3.4, 3.1, 3.0, 3.0, 3.0, 3.0],
-            mitLow:    [null, null, null, null, null, null, null, null, 3.8, 3.0, 2.7, 2.6, 2.6, 2.6, 2.6]
+            golden:    [15.4, 13.8, 10.6, 7.6, 5.8, 4.7, 3.6, 3.0, 2.7, 2.6, 2.6],
+            actual:    [15.4, 13.9, 10.8, 7.7, 5.9, 4.8, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, 4.8, 3.9, 3.3, 2.9, 2.8, 2.8],
+            mitLow:    [null, null, null, null, null, 4.8, 3.3, 2.8, 2.5, 2.4, 2.4],
+            driftHigh: [null, null, null, null, null, 4.8, 4.4, 4.1, 3.9, 3.8, 3.7],
+            driftLow:  [null, null, null, null, null, 4.8, 2.6, 1.9, 1.4, 1.1, 0.9]
           },
           temp: {
             unit: '°C',
-            golden: [18.0, 18.5, 19.0, 19.5, 19.5, 19.5, 20.0, 20.0, 19.5, 15.0, 14.0, 10.0, 2.0, 1.0, 1.0],
-            actual: [18.0, 18.6, 19.1, 19.6, 19.6, 19.7, 20.1, 20.0, 19.6, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, 19.6, 19.8, 20.0, 19.5, 4.0, 2.0, 1.5],
-            driftLow:  [null, null, null, null, null, null, null, null, 19.6, 18.5, 18.0, 16.0, 2.5, 1.0, 1.0],
-            mitHigh:   [null, null, null, null, null, null, null, null, 19.6, 15.4, 14.4, 10.5, 2.4, 1.3, 1.3],
-            mitLow:    [null, null, null, null, null, null, null, null, 19.6, 14.6, 13.6, 9.5, 1.8, 0.8, 0.8]
+            golden:    [18.5, 19.0, 19.5, 19.5, 19.5, 19.6, 20.5, 20.5, 14.0, 3.0, 1.5],
+            actual:    [18.5, 19.1, 19.6, 19.5, 19.5, 19.6, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, 19.6, 20.8, 20.8, 14.4, 3.4, 1.9],
+            mitLow:    [null, null, null, null, null, 19.6, 20.2, 20.2, 13.6, 2.6, 1.1],
+            driftHigh: [null, null, null, null, null, 19.6, 21.8, 22.4, 21.2, 18.0, 14.0],
+            driftLow:  [null, null, null, null, null, 19.6, 20.9, 21.4, 19.8, 16.5, 12.2]
           },
           ph: {
             unit: 'pH',
-            golden: [5.20, 5.08, 4.82, 4.58, 4.44, 4.35, 4.34, 4.42, 4.45, 4.46, 4.46, 4.45, 4.45, 4.45, 4.45],
-            actual: [5.20, 5.09, 4.84, 4.60, 4.46, 4.37, 4.36, 4.44, 4.46, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, 4.46, 4.58, 4.64, 4.66, 4.68, 4.68, 4.68],
-            driftLow:  [null, null, null, null, null, null, null, null, 4.46, 4.50, 4.54, 4.56, 4.56, 4.56, 4.56],
-            mitHigh:   [null, null, null, null, null, null, null, null, 4.46, 4.48, 4.48, 4.48, 4.47, 4.47, 4.47],
-            mitLow:    [null, null, null, null, null, null, null, null, 4.46, 4.43, 4.43, 4.42, 4.42, 4.42, 4.42]
+            golden:    [5.18, 4.88, 4.55, 4.40, 4.38, 4.40, 4.44, 4.46, 4.47, 4.47, 4.47],
+            actual:    [5.18, 4.90, 4.58, 4.42, 4.39, 4.41, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, 4.41, 4.47, 4.49, 4.50, 4.50, 4.50],
+            mitLow:    [null, null, null, null, null, 4.41, 4.41, 4.43, 4.44, 4.44, 4.44],
+            driftHigh: [null, null, null, null, null, 4.41, 4.58, 4.68, 4.74, 4.78, 4.80],
+            driftLow:  [null, null, null, null, null, 4.41, 4.51, 4.59, 4.64, 4.67, 4.69]
           },
           do: {
             unit: 'ppb',
-            golden: [8200, 900, 30, 18, 15, 14, 14, 26, 22, 18, 16, 15, 14, 14, 14],
-            actual: [8150, 960, 34, 20, 16, 15, 15, 31, 24, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, 24, 65, 72, 75, 78, 80, 80],
-            driftLow:  [null, null, null, null, null, null, null, null, 24, 42, 48, 50, 52, 52, 52],
-            mitHigh:   [null, null, null, null, null, null, null, null, 24, 20, 18, 17, 16, 16, 16],
-            mitLow:    [null, null, null, null, null, null, null, null, 24, 15, 13, 12, 12, 12, 12]
+            golden:    [85, 35, 22, 18, 19, 22, 20, 18, 16, 15, 15],
+            actual:    [86, 36, 23, 19, 20, 22, null, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, 22, 23, 21, 19, 18, 18],
+            mitLow:    [null, null, null, null, null, 22, 17, 15, 13, 12, 12],
+            driftHigh: [null, null, null, null, null, 22, 48, 56, 62, 66, 70],
+            driftLow:  [null, null, null, null, null, 22, 38, 44, 49, 52, 55]
           }
         },
         checkpoints: [
-          { hour: 'Hr 0', title: 'Hop Lot Oil Scan', brix: '15.6 °P', fan: '215 mg/L', viability: '98.0%', note: 'Citra lot #WC-409 measured +14% total hop oil & elevated amyloglucosidase activity.' },
-          { hour: 'Hr 48', title: 'Peak Krausen', brix: '10.0 °P', fan: '132 mg/L', viability: '96.8%', note: 'US-05 kinetic curve tracking within 0.2°P of Golden Curve target.' },
-          { hour: 'Hr 120', title: 'Dry-Hop Charge #1', brix: '4.1 °P', fan: '68 mg/L', viability: '93.0%', note: 'Closed-loop CO₂ hop cannon purge kept DO ingress under 31 ppb ceiling.' },
-          { hour: 'Hr 144', title: 'Hop Creep Guard', brix: '3.8 °P', fan: '62 mg/L', viability: '91.4%', note: 'Soft crash to 14°C scheduled at Hr 168 to prevent secondary diacetyl from hop creep.' }
+          { hour: 0, label: 'Hr 00 · Knockout', tag: 'Intake', summary: 'Citra Lot #WC-409 measured +1.8% alpha-acid & elevated amyloglucosidase potential.' },
+          { hour: 48, label: 'Hr 48 · Peak CO₂', tag: 'Kinetics', summary: 'US-05 clean attenuation at 3.2 °P/day; ester profile strictly suppressed.' },
+          { hour: 96, label: 'Hr 96 · Dry Hop #1', tag: 'AI Action', summary: 'Lowered tank to 15°C for 12h soft-crash before Citra charge to curb hop creep.' },
+          { hour: 120, label: 'Hr 120 · Live Now', tag: 'Verified', summary: 'pH rise capped at +0.03 after dry hop; DO held below 25 ppb.' }
         ],
         alerts: [
           {
             type: 'prevented',
             title: 'Hop Creep Over-Attenuation Prevented',
-            cause: 'High-oil Citra lot #WC-409 enzymatic dextrin breakdown detected.',
-            action: 'Scheduled 14°C soft crash + yeast dump at Hour 168.'
+            cause: 'High-oil Citra lot enzymatic activity risking -1.5 °P terminal drop & diacetyl rebound.',
+            action: 'Scheduled 15°C yeast drop prior to dry-hop + 36h warm VDK rest.'
           },
           {
             type: 'warning',
-            title: 'Dry-Hop DO Ingress Spike Watch',
-            cause: 'Hop dosing port pressure differential raised DO briefly to 31 ppb.',
-            action: 'Auto-triggered 15-min CO₂ headspace sweep; DO back to 24 ppb.'
+            title: 'Dissolved O₂ Watch During Dry-Hop',
+            cause: 'Pellet hop charge introduces entrained oxygen into bright wort.',
+            action: 'CO₂ hop-cannon purge enforced; DO holding at 22 ppb (ceiling 30 ppb).'
           }
         ],
         specs: {
           intake: {
-            lotId: 'WC-409 (Cascade / Citra T-90)',
-            variance: '+14.0% Total Oil / +1.1% Alpha',
-            brix: '15.6 °P (Knockout)',
-            compensation: '14°C Soft Crash · -8% Dry-Hop Time',
-            note: 'Lot profiling flagged elevated enzymatic hop creep potential; Golden Curve tightened cold-side rest.'
+            lotId: 'WC-409 (Cascade/Citra)',
+            variance: '+14% Total Hop Oil',
+            brix: '15.4 °P OG · 13.8% AA',
+            compensation: '15°C Soft-Crash · +36h VDK',
+            note: 'Lot-specific enzymatic profile flagged elevated hop-creep risk; Golden Curve adjusted dry-hop thermal window.'
           },
           envelope: {
-            phRange: '4.30 – 4.50 pH',
-            doCeiling: '30 ppb max (hop oxidation)',
-            attenuation: '81.0% – 83.0% apparent',
-            lagPhase: '9.5 hrs (Target 10h)',
-            peakRate: '2.4 °P / day',
-            terminalG: '2.8 °P (SG 1.011)'
+            phRange: '4.30 – 4.52 pH',
+            doCeiling: '30 ppb (Hop Aroma Guard)',
+            attenuation: '82% – 84% Apparent',
+            lagPhase: '5.8 hrs (Target < 7h)',
+            peakRate: '3.2 °P / 24h',
+            terminalG: '2.6 °P (1.010 SG)'
           }
         },
         sensors: {
-          tiltAuxTemp: '19.5 °C',
-          co2FlowNormal: '2.6 SLM',
-          co2MassNormal: '286 g/hr',
-          co2FlowDrift: '3.9 SLM',
-          co2MassDrift: '429 g/hr',
-          easyDensDelta: '±0.03 °P',
-          refractometerVal: '15.6 °P',
-          refractometerNote: '+14% hop oil lot',
-          intakePhVal: '5.20 pH',
-          intakePhNote: 'Knockout wort'
+          tiltAuxTemp: '19.5',
+          co2FlowNormal: '11.2 L/min',
+          co2FlowDrift: '19.8 L/min',
+          co2MassNormal: '1.30 kg/hr',
+          co2MassDrift: '2.31 kg/hr',
+          easyDensDelta: '0.01 °P',
+          refractometerVal: '15.4 °P',
+          refractometerNote: 'Wort Knockout OG',
+          intakePhVal: '5.18 pH',
+          intakePhNote: 'Kettle Knockout pH'
         }
       },
       {
         id: 'stout',
         name: 'Imperial Stout',
+        tank: 'FV-03',
         lotId: 'Lot #IS-088',
-        tank: 'FV-04',
-        day: 9,
-        totalDays: 21,
-        currentHour: 216,
-        adjunctShort: 'Roasted cacao nibs & oak staves',
-        adjunctFull: 'Roasted cacao nibs & oak stave tannin variance (slow terminal attenuation)',
-        predictedABV: '10.4%',
-        predictedFG: '1.024',
-        baseMatch: 93.4,
-        driftedMatch: 79.8,
-        mitigatedMatch: 96.9,
+        day: 6,
+        totalDays: 14,
+        currentHour: 144,
+        currentIdx: 6,
+        adjunctShort: 'Roasted Cacao & Oak',
+        adjunctFull: 'Roasted cacao nibs & oak stave tannin variance (pH & lipid foam impact)',
+        predictedABV: '10.6% ABV (±0.10%)',
+        predictedFG: '5.8 °P',
+        baseMatch: 93.9,
+        mitigatedMatch: 96.4,
+        driftedMatch: 79.5,
         kpis: {
-          gravityP: 7.2,
-          sg: '1.029',
+          gravityP: 9.2,
+          sg: '1.037',
           temp: 20.8,
-          tempTarget: '21.0°C',
-          ph: 4.38,
-          doPpb: 15,
+          tempTarget: '20.5°C',
+          ph: 4.48,
+          doPpb: 16,
           doMax: '40 ppb'
         },
-        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 264, 312, 360, 432, 504],
-        currentIdx: 9, // Hour 216
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240],
         series: {
           gravity: {
             unit: '°P',
-            golden: [24.5, 23.6, 20.8, 17.4, 14.5, 12.1, 10.3, 8.9, 7.8, 7.0, 6.4, 6.2, 6.1, 6.0, 6.0],
-            actual: [24.5, 23.7, 21.0, 17.7, 14.8, 12.4, 10.6, 9.2, 8.1, 7.2, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 7.2, 7.1, 7.0, 7.0, 6.9, 6.9],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 7.2, 6.7, 6.6, 6.5, 6.5, 6.5],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 7.2, 6.6, 6.4, 6.3, 6.2, 6.2],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 7.2, 6.2, 6.0, 5.9, 5.8, 5.8]
+            golden:    [24.2, 21.8, 18.4, 15.2, 12.6, 10.6, 9.1, 7.8, 6.8, 6.2, 5.8],
+            actual:    [24.2, 21.9, 18.6, 15.4, 12.8, 10.8, 9.2, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, 9.2, 8.1, 7.1, 6.5, 6.1],
+            mitLow:    [null, null, null, null, null, null, 9.2, 7.5, 6.5, 5.9, 5.5],
+            driftHigh: [null, null, null, null, null, null, 9.2, 9.0, 8.9, 8.8, 8.8],
+            driftLow:  [null, null, null, null, null, null, 9.2, 8.5, 8.3, 8.2, 8.1]
           },
           temp: {
             unit: '°C',
-            golden: [19.0, 19.5, 20.0, 20.5, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.5, 21.5, 18.0, 12.0, 4.0],
-            actual: [19.0, 19.6, 20.1, 20.6, 21.1, 21.0, 20.9, 20.9, 20.8, 20.8, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 20.8, 20.2, 19.8, 19.5, 14.0, 5.0],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 20.8, 19.4, 19.0, 18.5, 11.5, 3.5],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 20.8, 21.8, 21.8, 18.5, 12.5, 4.5],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 20.8, 21.2, 21.2, 17.6, 11.5, 3.5]
+            golden:    [19.5, 20.0, 20.5, 20.5, 20.5, 20.6, 20.8, 21.2, 21.5, 16.0, 6.0],
+            actual:    [19.5, 20.1, 20.6, 20.5, 20.6, 20.7, 20.8, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, 20.8, 21.5, 21.8, 16.5, 6.5],
+            mitLow:    [null, null, null, null, null, null, 20.8, 20.9, 21.2, 15.5, 5.5],
+            driftHigh: [null, null, null, null, null, null, 20.8, 20.1, 19.5, 19.0, 18.8],
+            driftLow:  [null, null, null, null, null, null, 20.8, 19.5, 18.9, 18.4, 18.1]
           },
           ph: {
             unit: 'pH',
-            golden: [5.35, 5.10, 4.78, 4.58, 4.48, 4.42, 4.40, 4.38, 4.37, 4.36, 4.35, 4.34, 4.34, 4.34, 4.34],
-            actual: [5.35, 5.12, 4.80, 4.60, 4.50, 4.44, 4.41, 4.39, 4.38, 4.38, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 4.38, 4.41, 4.44, 4.45, 4.46, 4.46],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 4.38, 4.36, 4.37, 4.38, 4.38, 4.38],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 4.38, 4.37, 4.36, 4.36, 4.35, 4.35],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 4.38, 4.33, 4.32, 4.32, 4.32, 4.32]
+            golden:    [5.35, 5.05, 4.78, 4.62, 4.54, 4.50, 4.47, 4.45, 4.44, 4.43, 4.43],
+            actual:    [5.35, 5.07, 4.80, 4.64, 4.56, 4.51, 4.48, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, 4.48, 4.48, 4.47, 4.46, 4.46],
+            mitLow:    [null, null, null, null, null, null, 4.48, 4.42, 4.41, 4.40, 4.40],
+            driftHigh: [null, null, null, null, null, null, 4.48, 4.30, 4.18, 4.12, 4.08],
+            driftLow:  [null, null, null, null, null, null, 4.48, 4.22, 4.10, 4.04, 4.00]
           },
           do: {
             unit: 'ppb',
-            golden: [10500, 950, 35, 20, 18, 16, 15, 15, 14, 14, 14, 13, 12, 12, 12],
-            actual: [10400, 1020, 38, 22, 19, 17, 16, 16, 15, 15, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, null, null, null, null, 15, 42, 45, 48, 50, 50],
-            driftLow:  [null, null, null, null, null, null, null, null, null, 15, 28, 30, 32, 34, 34],
-            mitHigh:   [null, null, null, null, null, null, null, null, null, 15, 16, 15, 14, 14, 14],
-            mitLow:    [null, null, null, null, null, null, null, null, null, 15, 12, 11, 10, 10, 10]
+            golden:    [110, 48, 26, 20, 18, 17, 16, 15, 15, 14, 14],
+            actual:    [112, 50, 27, 21, 18, 17, 16, null, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, 16, 18, 18, 17, 17],
+            mitLow:    [null, null, null, null, null, null, 16, 13, 13, 12, 12],
+            driftHigh: [null, null, null, null, null, null, 16, 36, 44, 52, 58],
+            driftLow:  [null, null, null, null, null, null, 16, 28, 34, 40, 45]
           }
         },
         checkpoints: [
-          { hour: 'Hr 0', title: 'High-Gravity Wort + O₂', brix: '24.5 °P', fan: '260 mg/L', viability: '97.8%', note: 'Pure O₂ oxygenation verified at 10.4 ppm; cacao nib lot #IS-088 polyphenol index +9.1%.' },
-          { hour: 'Hr 72', title: 'Mid-Ferment Kinetics', brix: '17.7 °P', fan: '148 mg/L', viability: '95.2%', note: 'Robust ethanol tolerance; CO₂ mass flow tracking at 96.4% Golden Curve match.' },
-          { hour: 'Hr 168', title: 'Cacao & Oak Infusion', brix: '9.2 °P', fan: '82 mg/L', viability: '89.5%', note: 'AI shortened oak stave contact by 36h to prevent astringent tannin overshoot.' },
-          { hour: 'Hr 216', title: 'Terminal Push', brix: '7.2 °P', fan: '64 mg/L', viability: '86.4%', note: 'Gentle CO₂ rousing + 0.5°C bump keeps terminal gravity on track for 6.0 °P.' }
+          { hour: 0, label: 'Hr 00 · High-OG', tag: 'Intake', summary: 'Cacao Nib Lot #IS-088 tested 5.05 pH & +9% polyphenol load; mash calcium buffered.' },
+          { hour: 48, label: 'Hr 48 · O₂ Boost', tag: 'Kinetics', summary: 'Second pure O₂ dose verified at 12 hrs to sustain high-gravity ethanol tolerance.' },
+          { hour: 120, label: 'Hr 120 · Oak Steep', tag: 'AI Action', summary: 'Shortened French oak stave contact forecast by 18h to match Golden Curve tannin target.' },
+          { hour: 144, label: 'Hr 144 · Live Now', tag: 'Verified', summary: 'Steady 1.5 °P/day finish; zero astringency drift detected.' }
         ],
         alerts: [
           {
             type: 'prevented',
-            title: 'Astringent Tannin Overshoot Prevented',
-            cause: 'Roasted cacao nib & oak stave lot #IS-088 measured +9.1% extractable polyphenols.',
-            action: 'Shortened oak infusion window by 36h; balanced mouthfeel locked.'
+            title: 'Astringent Tannin Over-Extraction Avoided',
+            cause: 'Roasted cacao nib & medium-toast oak lot carries +11% extractable polyphenols.',
+            action: 'Shortened oak contact window by 18h and raised mash pH +0.08.'
           },
           {
             type: 'prevented',
-            title: 'Early Flocculation / Stall Guard',
-            cause: 'High ethanol (9.8%+) slows terminal attenuation below 8.0 °P.',
-            action: 'Scheduled 2-min CO₂ rousing + 21.5°C warm hold.'
+            title: 'High-Gravity Yeast Stall Prevented',
+            cause: '24.2 °P wort osmotic pressure slows late-stage maltose uptake.',
+            action: 'Ramped temperature +0.7°C at 60% attenuation with zinc/YAN micro-dose.'
           }
         ],
         specs: {
           intake: {
-            lotId: 'IS-088 (Roasted Cacao + French Oak)',
-            variance: '+9.1% Polyphenols / -2.4% Fat',
-            brix: '24.5 °P (Original Gravity)',
-            compensation: '-36h Oak Contact · CO₂ Rouse',
-            note: 'Adjunct profile prevented harsh roast/tannin clash while maintaining 10.4% ABV target.'
+            lotId: 'IS-088 (Cacao + Oak)',
+            variance: '+11% Tannin / Acidity',
+            brix: '24.2 °P OG · 5.05 pH Nibs',
+            compensation: '-18h Oak Contact · +0.7°C',
+            note: 'Intake pH probe caught higher roasted-cacao acidity; bicarbonate adjustment prevented harsh finish.'
           },
           envelope: {
-            phRange: '4.28 – 4.46 pH',
-            doCeiling: '40 ppb max (aging stability)',
-            attenuation: '74.0% – 76.5% apparent',
-            lagPhase: '13.0 hrs (Target 14h)',
-            peakRate: '2.9 °P / day',
-            terminalG: '6.0 °P (SG 1.024)'
+            phRange: '4.35 – 4.58 pH',
+            doCeiling: '40 ppb (Dark Malt Buffer)',
+            attenuation: '75% – 77% Apparent',
+            lagPhase: '8.2 hrs (Target < 10h)',
+            peakRate: '3.4 °P / 24h',
+            terminalG: '5.8 °P (1.023 SG)'
           }
         },
         sensors: {
-          tiltAuxTemp: '20.7 °C',
-          co2FlowNormal: '3.1 SLM',
-          co2MassNormal: '341 g/hr',
-          co2FlowDrift: '0.8 SLM',
-          co2MassDrift: '88 g/hr',
-          easyDensDelta: '±0.05 °P',
-          refractometerVal: '24.5 °P',
-          refractometerNote: '+9.1% polyphenols',
-          intakePhVal: '5.35 pH',
-          intakePhNote: 'High-gravity mash'
+          tiltAuxTemp: '20.7',
+          co2FlowNormal: '14.6 L/min',
+          co2FlowDrift: '6.8 L/min',
+          co2MassNormal: '1.70 kg/hr',
+          co2MassDrift: '0.79 kg/hr',
+          easyDensDelta: '0.03 °P',
+          refractometerVal: '24.2 °P',
+          refractometerNote: 'High-Gravity Wort',
+          intakePhVal: '5.05 pH',
+          intakePhNote: 'Roasted Cacao Slurry'
         }
       },
       {
         id: 'pilsner',
         name: 'German Pilsner',
+        tank: 'FV-04',
         lotId: 'Lot #GP-304',
-        tank: 'FV-03',
-        day: 5,
-        totalDays: 28,
-        currentHour: 120,
-        adjunctShort: 'Soft water mineral + pH sensitivity',
-        adjunctFull: 'Soft water mineral profile + mash/knockout pH sensitivity & sulfur clean-up',
-        predictedABV: '4.9%',
-        predictedFG: '1.008',
-        baseMatch: 97.1,
-        driftedMatch: 84.0,
-        mitigatedMatch: 98.4,
+        day: 7,
+        totalDays: 21,
+        currentHour: 168,
+        currentIdx: 7,
+        adjunctShort: 'Soft Water & pH Drift',
+        adjunctFull: 'Soft water mineral profile + seasonal municipal alkalinity & pH sensitivity',
+        predictedABV: '4.9% ABV (±0.04%)',
+        predictedFG: '2.0 °P',
+        baseMatch: 96.1,
+        mitigatedMatch: 98.2,
+        driftedMatch: 84.6,
         kpis: {
-          gravityP: 6.1,
-          sg: '1.024',
-          temp: 10.2,
-          tempTarget: '10.0°C',
-          ph: 4.35,
+          gravityP: 4.1,
+          sg: '1.016',
+          temp: 10.4,
+          tempTarget: '10.5°C',
+          ph: 4.36,
           doPpb: 12,
           doMax: '25 ppb'
         },
-        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 240, 336, 480, 672],
-        currentIdx: 5, // Hour 120
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240],
         series: {
           gravity: {
             unit: '°P',
-            golden: [11.8, 11.4, 10.2, 8.7, 7.3, 6.0, 4.9, 3.9, 3.1, 2.3, 2.1, 2.0, 2.0],
-            actual: [11.8, 11.4, 10.3, 8.8, 7.4, 6.1, null, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, 6.1, 5.6, 5.0, 4.4, 3.6, 3.2, 3.0, 3.0],
-            driftLow:  [null, null, null, null, null, 6.1, 5.1, 4.4, 3.7, 2.9, 2.6, 2.4, 2.4],
-            mitHigh:   [null, null, null, null, null, 6.1, 5.1, 4.1, 3.3, 2.5, 2.3, 2.2, 2.2],
-            mitLow:    [null, null, null, null, null, 6.1, 4.7, 3.7, 2.9, 2.1, 1.9, 1.8, 1.8]
+            golden:    [11.8, 11.2, 10.1, 8.7, 7.2, 5.9, 4.9, 4.1, 3.3, 2.5, 2.0],
+            actual:    [11.8, 11.3, 10.2, 8.8, 7.3, 6.0, 5.0, 4.1, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, null, 4.1, 3.5, 2.7, 2.2],
+            mitLow:    [null, null, null, null, null, null, null, 4.1, 3.1, 2.3, 1.8],
+            driftHigh: [null, null, null, null, null, null, null, 4.1, 3.9, 3.7, 3.6],
+            driftLow:  [null, null, null, null, null, null, null, 4.1, 3.5, 3.2, 3.0]
           },
           temp: {
             unit: '°C',
-            golden: [9.5, 10.0, 10.0, 10.0, 10.0, 10.0, 10.5, 12.5, 15.0, 15.0, 4.0, 1.0, 0.5],
-            actual: [9.5, 10.0, 10.1, 10.1, 10.2, 10.2, null, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, 10.2, 10.2, 10.2, 10.5, 11.0, 5.0, 2.0, 1.5],
-            driftLow:  [null, null, null, null, null, 10.2, 9.6, 9.6, 9.8, 10.0, 3.5, 1.0, 0.5],
-            mitHigh:   [null, null, null, null, null, 10.2, 10.8, 12.8, 15.3, 15.3, 4.3, 1.3, 0.8],
-            mitLow:    [null, null, null, null, null, 10.2, 10.2, 12.2, 14.7, 14.7, 3.7, 0.8, 0.3]
+            golden:    [9.5, 10.0, 10.2, 10.5, 10.5, 10.5, 10.5, 10.5, 14.5, 14.5, 2.0],
+            actual:    [9.5, 10.0, 10.2, 10.5, 10.5, 10.5, 10.4, 10.4, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, null, 10.4, 14.8, 14.8, 2.4],
+            mitLow:    [null, null, null, null, null, null, null, 10.4, 14.2, 14.2, 1.6],
+            driftHigh: [null, null, null, null, null, null, null, 10.4, 11.2, 11.5, 11.5],
+            driftLow:  [null, null, null, null, null, null, null, 10.4, 10.5, 10.8, 10.8]
           },
           ph: {
             unit: 'pH',
-            golden: [5.15, 5.02, 4.82, 4.62, 4.46, 4.34, 4.26, 4.22, 4.20, 4.19, 4.18, 4.18, 4.18],
-            actual: [5.15, 5.03, 4.83, 4.64, 4.48, 4.35, null, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, 4.35, 4.42, 4.45, 4.46, 4.48, 4.48, 4.48, 4.48],
-            driftLow:  [null, null, null, null, null, 4.35, 4.32, 4.33, 4.34, 4.34, 4.34, 4.34, 4.34],
-            mitHigh:   [null, null, null, null, null, 4.35, 4.28, 4.24, 4.22, 4.21, 4.20, 4.20, 4.20],
-            mitLow:    [null, null, null, null, null, 4.35, 4.24, 4.20, 4.18, 4.17, 4.16, 4.16, 4.16]
+            golden:    [5.15, 5.02, 4.82, 4.65, 4.52, 4.44, 4.39, 4.35, 4.33, 4.31, 4.30],
+            actual:    [5.15, 5.03, 4.84, 4.67, 4.54, 4.45, 4.40, 4.36, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, null, 4.36, 4.36, 4.34, 4.33],
+            mitLow:    [null, null, null, null, null, null, null, 4.36, 4.30, 4.28, 4.27],
+            driftHigh: [null, null, null, null, null, null, null, 4.36, 4.46, 4.52, 4.56],
+            driftLow:  [null, null, null, null, null, null, null, 4.36, 4.40, 4.45, 4.48]
           },
           do: {
             unit: 'ppb',
-            golden: [9200, 1400, 40, 18, 14, 12, 11, 10, 10, 10, 10, 9, 9],
-            actual: [9150, 1480, 44, 19, 14, 12, null, null, null, null, null, null, null],
-            driftHigh: [null, null, null, null, null, 12, 28, 32, 34, 36, 38, 38, 38],
-            driftLow:  [null, null, null, null, null, 12, 18, 22, 24, 26, 28, 28, 28],
-            mitHigh:   [null, null, null, null, null, 12, 13, 12, 12, 11, 11, 10, 10],
-            mitLow:    [null, null, null, null, null, 12, 9, 9, 9, 8, 8, 8, 8]
+            golden:    [95, 52, 28, 18, 14, 13, 12, 12, 11, 11, 10],
+            actual:    [96, 54, 29, 19, 15, 13, 12, 12, null, null, null],
+            mitHigh:   [null, null, null, null, null, null, null, 12, 14, 14, 13],
+            mitLow:    [null, null, null, null, null, null, null, 12, 9, 9, 8],
+            driftHigh: [null, null, null, null, null, null, null, 12, 26, 32, 38],
+            driftLow:  [null, null, null, null, null, null, null, 12, 19, 24, 28]
           }
         },
         checkpoints: [
-          { hour: 'Hr 0', title: 'Water & Mash pH Check', brix: '11.8 °P', fan: '175 mg/L', viability: '98.4%', note: 'Ultra-soft water lot #GP-304 low buffering capacity; lactic acid dosing trimmed by 12%.' },
-          { hour: 'Hr 48', title: 'Cold Lager Takeoff', brix: '10.3 °P', fan: '154 mg/L', viability: '97.9%', note: 'W-34/70 pitch steady at 10.0°C; zero premature ester spikes.' },
-          { hour: 'Hr 120', title: '50% Attenuation Mark', brix: '6.1 °P', fan: '96 mg/L', viability: '95.6%', note: 'Approaching spunding & diacetyl free-rise trigger at 4.5 °P.' },
-          { hour: 'Hr 192', title: 'Sulfur & VDK Clean-Up', brix: '3.1 °P', fan: '58 mg/L', viability: '92.0%', note: 'Controlled 15°C rest purges H₂S and locks crisp noble hop finish.' }
+          { hour: 0, label: 'Hr 00 · Mash Acid', tag: 'Intake', summary: 'Municipal water alkalinity +22 ppm vs. winter spec; lactic acid auto-dosed +18 mL.' },
+          { hour: 72, label: 'Hr 72 · Lager Pace', tag: 'Kinetics', summary: 'W-34/70 steady at 10.5°C; sulfur blow-off clean on CO₂ mass flow.' },
+          { hour: 168, label: 'Hr 168 · Live Now', tag: 'AI Action', summary: 'Triggering 14.5°C diacetyl rest at 4.1 °P (65% attenuation) for crisp finish.' },
+          { hour: 216, label: 'Hr 216 · Crash Prep', tag: 'Forecast', summary: 'Projected terminal 2.0 °P with <12 ppb DO prior to lagering.' }
         ],
         alerts: [
           {
             type: 'prevented',
-            title: 'Knockout pH Drift Prevented',
-            cause: 'Soft water bicarbonate drop (-18 ppm) threatened over-acidification.',
-            action: 'Auto-trimmed pre-boil acid addition; inline pH locked at 4.35.'
+            title: 'Harsh Hop Bitterness & pH Drift Prevented',
+            cause: 'Seasonal municipal water carbonate shift (+22 ppm CaCO₃) raising mash pH.',
+            action: 'Auto-computed +18 mL food-grade lactic acid pre-boil to lock 4.35 pH curve.'
           },
           {
             type: 'prevented',
-            title: 'Sulfur / Diacetyl Retention Guard',
-            cause: 'Low-temp lager kinetics require precise free-rise timing.',
-            action: 'Scheduled 15.0°C diacetyl rest at 4.5 °P before lagering.'
+            title: 'Lager Diacetyl Carryover Prevented',
+            cause: 'Cold 10.5°C primary slows VDK reabsorption if spunding starts too late.',
+            action: 'Scheduled 14.5°C diacetyl ramp automatically at 4.1 °P.'
           }
         ],
         specs: {
           intake: {
-            lotId: 'GP-304 (Soft RO + Pilsner Malt)',
-            variance: '-18 ppm HCO₃⁻ / -0.14 pH',
-            brix: '11.8 °P (Original Gravity)',
-            compensation: '-12% Acid · 15°C Free-Rise',
-            note: 'Water mineral profiling prevented crispness loss and protected lager yeast vitality.'
+            lotId: 'GP-304 (Pilsner Malt + H₂O)',
+            variance: '+22 ppm Water Alkalinity',
+            brix: '11.8 °P OG · 5.15 Mash pH',
+            compensation: '+18 mL Lactic · 14.5°C Rest',
+            note: 'Intake pH check caught municipal alkalinity shift; compensated before mashing to preserve crisp noble hop finish.'
           },
           envelope: {
-            phRange: '4.15 – 4.36 pH',
-            doCeiling: '25 ppb max (lager shelf life)',
-            attenuation: '82.0% – 84.0% apparent',
-            lagPhase: '18.0 hrs (Target 18h)',
-            peakRate: '1.4 °P / day',
-            terminalG: '2.0 °P (SG 1.008)'
+            phRange: '4.25 – 4.42 pH',
+            doCeiling: '25 ppb (Ultra-Clean Lager)',
+            attenuation: '82% – 84% Apparent',
+            lagPhase: '11.0 hrs (Cold Pitch)',
+            peakRate: '1.5 °P / 24h',
+            terminalG: '2.0 °P (1.008 SG)'
           }
         },
         sensors: {
-          tiltAuxTemp: '10.1 °C',
-          co2FlowNormal: '2.2 SLM',
-          co2MassNormal: '242 g/hr',
-          co2FlowDrift: '0.9 SLM',
-          co2MassDrift: '99 g/hr',
-          easyDensDelta: '±0.02 °P',
+          tiltAuxTemp: '10.3',
+          co2FlowNormal: '7.4 L/min',
+          co2FlowDrift: '3.1 L/min',
+          co2MassNormal: '0.86 kg/hr',
+          co2MassDrift: '0.36 kg/hr',
+          easyDensDelta: '0.01 °P',
           refractometerVal: '11.8 °P',
-          refractometerNote: 'RO soft water lot',
-          intakePhVal: '5.15 pH',
-          intakePhNote: '-18 ppm HCO₃⁻'
+          refractometerNote: 'Pilsner First Wort',
+          intakePhVal: '7.68 pH',
+          intakePhNote: 'Municipal Brew Water'
         }
       }
     ];
 
-    // Additional 4 tanks for the 8-Tank Fleet Overview
     const EXTRA_FLEET_TANKS = [
-      { tank: 'FV-05', name: 'Hazy Pale Ale', lotId: 'Lot #HP-219', day: 8, totalDays: 14, plato: '3.4 °P', temp: '18.2 °C', match: 96.4, status: 'Standardized', mitigation: 'Dry-hop DO purge active', linkRecipeId: 'ipa' },
-      { tank: 'FV-06', name: 'Saison Farmhouse', lotId: 'Lot #SF-104', day: 5, totalDays: 12, plato: '5.1 °P', temp: '24.1 °C', match: 95.8, status: 'Standardized', mitigation: 'Free-rise temp step locked', linkRecipeId: 'tripel' },
-      { tank: 'FV-07', name: 'Vienna Lager', lotId: 'Lot #VL-318', day: 14, totalDays: 28, plato: '2.5 °P', temp: '2.1 °C', match: 97.9, status: 'Standardized', mitigation: 'Lagering cold-crash steady', linkRecipeId: 'pilsner' },
-      { tank: 'FV-08', name: 'Baltic Porter', lotId: 'Lot #BP-077', day: 11, totalDays: 24, plato: '5.8 °P', temp: '11.4 °C', match: 94.9, status: 'Standardized', mitigation: 'Roast malt pH buffer verified', linkRecipeId: 'stout' }
+      {
+        tank: 'FV-05',
+        name: 'Hazy NEIPA',
+        lotId: 'Lot #HN-221',
+        day: 3,
+        totalDays: 11,
+        plato: '8.1 °P',
+        temp: '20.2 °C',
+        match: 96.4,
+        status: 'Standardized',
+        mitigation: 'Biotic dry-hop timing locked',
+        linkRecipeId: 'ipa'
+      },
+      {
+        tank: 'FV-06',
+        name: 'Amber Lager',
+        lotId: 'Lot #AL-104',
+        day: 9,
+        totalDays: 18,
+        plato: '3.2 °P',
+        temp: '11.0 °C',
+        match: 97.1,
+        status: 'Standardized',
+        mitigation: 'Spunding valve auto-triggered',
+        linkRecipeId: 'pilsner'
+      },
+      {
+        tank: 'FV-07',
+        name: 'Spiced Saison',
+        lotId: 'Lot #SS-052',
+        day: 5,
+        totalDays: 12,
+        plato: '4.6 °P',
+        temp: '24.5 °C',
+        match: 94.9,
+        status: 'Standardized',
+        mitigation: 'Orange peel acidity buffered',
+        linkRecipeId: 'tripel'
+      },
+      {
+        tank: 'FV-08',
+        name: 'Baltic Porter',
+        lotId: 'Lot #BP-019',
+        day: 8,
+        totalDays: 20,
+        plato: '6.4 °P',
+        temp: '12.2 °C',
+        match: 95.8,
+        status: 'Standardized',
+        mitigation: 'Cold-ferment YAN step applied',
+        linkRecipeId: 'stout'
+      }
     ];
 
     // =========================================================================
@@ -907,16 +1011,63 @@
     const state = {
       brewery: 'karakoy',
       selectedRecipeId: 'tripel',
-      metric: 'gravity', // 'gravity' | 'temp' | 'ph' | 'do'
-      timeRange: 'full', // '24h' | '7d' | 'full'
+      metric: 'gravity',
+      unitSystem: 'eu',
+      legacyMode: false,
+      timeRange: 'full',
       driftSimulated: false,
       aiMitigationOn: true,
-      selectedCheckpointIdx: 2, // Default to Hour 54 / key step
-      selectedSpecTab: 'intake', // 'intake' | 'envelope' | 'sensors'
+      selectedCheckpointIdx: 2,
+      selectedSpecTab: 'intake',
       fleetViewOpen: false
     };
 
     let chartInstance = null;
+
+    // Vertical "NOW" marker plugin for Chart.js
+    const nowLinePlugin = {
+      id: 'nowLinePlugin',
+      afterDatasetsDraw(chart, args, pluginOptions) {
+        if (!pluginOptions || pluginOptions.nowIdx === null || pluginOptions.nowIdx < 0) return;
+        const { ctx, chartArea: { top, bottom, left, right }, scales: { x } } = chart;
+        const xPos = x.getPixelForValue(pluginOptions.nowIdx);
+        if (xPos < left || xPos > right) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pluginOptions.isDark ? 'rgba(168, 162, 158, 0.55)' : 'rgba(120, 113, 108, 0.5)';
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+
+        const label = pluginOptions.label || 'NOW';
+        ctx.font = '600 10px "DM Sans", sans-serif';
+        const textWidth = ctx.measureText(label).width;
+        const padX = 8;
+        const boxW = textWidth + padX * 2;
+        const boxH = 20;
+        const boxX = Math.min(Math.max(xPos - boxW / 2, left + 2), right - boxW - 2);
+        const boxY = top + 4;
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = pluginOptions.isDark ? '#292524' : '#1C1917';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(boxX, boxY, boxW, boxH, 999);
+        } else {
+          ctx.rect(boxX, boxY, boxW, boxH);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+        ctx.restore();
+      }
+    };
 
     // =========================================================================
     // 3. HELPER FUNCTIONS
@@ -929,124 +1080,157 @@
       return document.documentElement.classList.contains('dark');
     }
 
+    function platoToSG(p) {
+      return 1 + (p / (258.6 - ((p / 258.2) * 227.1)));
+    }
+
+    function cToF(c) {
+      return (c * 9 / 5) + 32;
+    }
+
+    function formatGravityPrimary(p) {
+      return state.unitSystem === 'us' ? platoToSG(p).toFixed(3) + ' SG' : `${p.toFixed(1)} °P`;
+    }
+
+    function formatGravitySecondary(p, sgStr) {
+      return state.unitSystem === 'us' ? `${p.toFixed(1)} °P` : `SG ${sgStr}`;
+    }
+
+    function formatTempValue(c) {
+      return state.unitSystem === 'us' ? `${cToF(c).toFixed(1)} °F` : `${c.toFixed(1)} °C`;
+    }
+
+    function formatTargetTempString(targetStr) {
+      const val = parseFloat(targetStr);
+      if (isNaN(val)) return targetStr;
+      return state.unitSystem === 'us' ? `${cToF(val).toFixed(1)}°F` : targetStr;
+    }
+
     // =========================================================================
-    // 4. RENDERING FUNCTIONS
+    // 4. RENDER FUNCTIONS
     // =========================================================================
     function renderRecipeList() {
-      const container = document.getElementById('recipeList');
       const brewery = BREWERIES[state.brewery];
-      document.getElementById('breweryVolumeBadge').textContent = `${brewery.volume} · 4 Active`;
+      document.getElementById('breweryVolumeBadge').textContent = brewery.sizeLabel;
 
-      container.innerHTML = RECIPES.map(r => {
+      const listEl = document.getElementById('recipeList');
+      listEl.innerHTML = RECIPES.map(r => {
         const isSelected = r.id === state.selectedRecipeId;
         const isDrifted = isSelected && state.driftSimulated && !state.aiMitigationOn;
-        const matchVal = isSelected
-          ? (state.driftSimulated && !state.aiMitigationOn ? r.driftedMatch : (state.aiMitigationOn ? r.mitigatedMatch : r.baseMatch))
-          : r.baseMatch;
+        const matchVal = isDrifted ? r.driftedMatch : r.mitigatedMatch;
 
-        let badgeClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
-        let badgeText = 'Standardized';
-        if (isDrifted) {
-          badgeClass = 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/35';
-          badgeText = 'Drift Watch';
-        } else if (isSelected && state.driftSimulated && state.aiMitigationOn) {
-          badgeClass = 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/35';
-          badgeText = 'Action Prevented';
-        }
+        const cardStyle = isSelected
+          ? (isDrifted
+              ? 'border-red-400 dark:border-red-500/70 ring-2 ring-red-500/15 bg-red-50/60 dark:bg-red-500/10 shadow-soft'
+              : 'border-amber-500/80 dark:border-amber-400/60 ring-2 ring-amber-500/15 bg-white dark:bg-espressocard shadow-cardhover')
+          : 'border-stone-200/80 dark:border-espressoborder bg-white/80 dark:bg-espressocard/75 hover:bg-white dark:hover:bg-espressocard hover:border-stone-300 dark:hover:border-stone-700 shadow-soft';
 
-        const borderClass = isSelected
-          ? 'border-cyan-500 dark:border-cyan-400 ring-1 ring-cyan-500/30 bg-white dark:bg-[#141E33]'
-          : 'border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] hover:border-slate-300 dark:hover:border-slate-700';
+        const healthBadge = isDrifted
+          ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300">Drift Risk</span>`
+          : `<span class="text-[11px] font-mono tabular-nums font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">${matchVal.toFixed(1)}%</span>`;
 
         return `
-          <button onclick="selectRecipe('${r.id}')" class="w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${borderClass}">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${r.tank}</span>
-                  <span class="font-semibold text-sm text-slate-900 dark:text-white">${r.name}</span>
-                </div>
-                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${r.lotId} · Day ${r.day}/${r.totalDays}</p>
+          <button data-recipe-id="${r.id}" aria-pressed="${isSelected}" class="recipe-card text-left w-full rounded-2xl border p-4 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${cardStyle}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-mono font-semibold text-teal-700 dark:text-teal-400">${r.tank}</span>
+                <span class="text-xs text-stone-400">· Day ${r.day}/${r.totalDays}</span>
               </div>
-              <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${badgeClass}">${badgeText}</span>
+              ${healthBadge}
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-1">${r.adjunctShort}</p>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
-              <span class="text-slate-500 dark:text-slate-400">ABV <strong class="text-slate-800 dark:text-slate-200">${r.predictedABV}</strong> · FG <strong class="text-slate-800 dark:text-slate-200">${r.predictedFG}</strong></span>
-              <span class="font-bold ${isDrifted ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}">${matchVal.toFixed(1)}%</span>
+            <p class="font-display text-base font-bold text-stone-900 dark:text-stone-50 leading-snug">${r.name}</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5 truncate">${r.lotId} · ${r.adjunctShort}</p>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400">
+              <span>Est. ${r.predictedABV.split(' ')[0]} ABV</span>
+              <span>FG ${formatGravityPrimary(parseFloat(r.predictedFG))}</span>
             </div>
           </button>
         `;
       }).join('');
+
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.selectedRecipeId = card.dataset.recipeId;
+          state.selectedCheckpointIdx = 2;
+          updateAll();
+        });
+      });
     }
 
     function renderKPIs() {
       const r = getRecipe();
       const isDrifted = state.driftSimulated && !state.aiMitigationOn;
       const matchVal = isDrifted ? r.driftedMatch : (state.aiMitigationOn ? r.mitigatedMatch : r.baseMatch);
+      const currentTempC = isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp;
 
-      document.getElementById('kpiGravity').textContent = `${r.kpis.gravityP.toFixed(1)} °P`;
-      document.getElementById('kpiSG').textContent = `SG ${r.kpis.sg}`;
-      document.getElementById('kpiTemp').textContent = `${(isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp).toFixed(1)} °C`;
-      document.getElementById('kpiTempTarget').textContent = `Target ${r.kpis.tempTarget}`;
+      document.getElementById('kpiGravity').textContent = formatGravityPrimary(r.kpis.gravityP);
+      document.getElementById('kpiSG').textContent = formatGravitySecondary(r.kpis.gravityP, r.kpis.sg);
+      document.getElementById('kpiTemp').textContent = formatTempValue(currentTempC);
+      document.getElementById('kpiTempTarget').textContent = `Target ${formatTargetTempString(r.kpis.tempTarget)}`;
       document.getElementById('kpiPH').textContent = (isDrifted ? r.kpis.ph + 0.09 : r.kpis.ph).toFixed(2);
       document.getElementById('kpiDO').textContent = `${isDrifted ? r.kpis.doPpb + 19 : r.kpis.doPpb} ppb`;
       document.getElementById('kpiDOCeiling').textContent = `Max ${r.kpis.doMax}`;
 
+      document.getElementById('metricTabGravity').textContent = state.unitSystem === 'us' ? 'Gravity (SG)' : 'Gravity (°P)';
+      document.getElementById('metricTabTemp').textContent = state.unitSystem === 'us' ? 'Temp (°F)' : 'Temp (°C)';
+
       const kpiMatchEl = document.getElementById('kpiMatch');
       const kpiStatusEl = document.getElementById('kpiMatchStatus');
-      kpiMatchEl.textContent = `${matchVal.toFixed(1)}%`;
-      if (isDrifted) {
-        kpiMatchEl.className = 'text-lg font-mono font-bold text-red-500 mt-0.5';
-        kpiStatusEl.textContent = 'Drift Alert!';
-        kpiStatusEl.className = 'text-[11px] font-mono text-red-500 font-semibold';
+      if (state.legacyMode) {
+        kpiMatchEl.textContent = 'N/A';
+        kpiMatchEl.className = 'text-lg font-mono tabular-nums font-bold text-stone-400 mt-1';
+        kpiStatusEl.textContent = 'Legacy View';
+        kpiStatusEl.className = 'text-xs font-medium text-stone-500 mt-0.5';
       } else {
-        kpiMatchEl.className = 'text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5';
-        kpiStatusEl.textContent = state.aiMitigationOn ? 'Twin Locked' : 'Monitoring';
-        kpiStatusEl.className = 'text-[11px] font-mono text-emerald-600 dark:text-emerald-400';
+        kpiMatchEl.textContent = `${matchVal.toFixed(1)}%`;
+        if (isDrifted) {
+          kpiMatchEl.className = 'text-lg font-mono tabular-nums font-bold text-red-600 dark:text-red-400 mt-1';
+          kpiStatusEl.textContent = 'Drift Alert';
+          kpiStatusEl.className = 'text-xs font-semibold text-red-600 dark:text-red-400 mt-0.5';
+        } else {
+          kpiMatchEl.className = 'text-lg font-mono tabular-nums font-bold text-amber-700 dark:text-amber-400 mt-1';
+          kpiStatusEl.textContent = state.aiMitigationOn ? 'Twin Locked' : 'Monitoring';
+          kpiStatusEl.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400 mt-0.5';
+        }
       }
 
-      document.getElementById('chartTitle').textContent = `${r.name} — Golden Curve Twin`;
+      document.getElementById('chartTitle').textContent = state.legacyMode
+        ? `${r.name} — Raw Telemetry`
+        : r.name;
       document.getElementById('chartTankPill').textContent = `${r.tank} · ${r.lotId}`;
-      document.getElementById('chartSubtitle').textContent = `Adjunct: ${r.adjunctFull}`;
+      document.getElementById('chartSubtitle').textContent = r.adjunctFull;
     }
 
     function renderCheckpoints() {
       const r = getRecipe();
+      const idx = Math.min(state.selectedCheckpointIdx, r.checkpoints.length - 1);
       const btnsEl = document.getElementById('checkpointButtons');
-      const detailEl = document.getElementById('checkpointDetail');
 
-      if (state.selectedCheckpointIdx >= r.checkpoints.length) {
-        state.selectedCheckpointIdx = 0;
-      }
-
-      btnsEl.innerHTML = r.checkpoints.map((cp, idx) => {
-        const active = idx === state.selectedCheckpointIdx;
+      btnsEl.innerHTML = r.checkpoints.map((cp, i) => {
+        const active = i === idx;
         const cls = active
-          ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-          : 'border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700';
+          ? 'border-amber-400 dark:border-amber-500/60 bg-amber-50/90 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 font-semibold shadow-sm'
+          : 'border-stone-200/80 dark:border-espressoborder bg-stone-50/70 dark:bg-stone-900/60 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800';
         return `
-          <button onclick="selectCheckpoint(${idx})" class="rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer ${cls}">
-            <div class="font-mono text-[10px] font-bold uppercase">${cp.hour}</div>
-            <div class="text-xs font-semibold truncate mt-0.5">${cp.title}</div>
+          <button data-cp-idx="${i}" class="cp-btn min-h-[44px] rounded-xl border px-3 py-2 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${cls}">
+            <span class="block text-xs font-mono truncate">${cp.label}</span>
+            <span class="block text-[11px] opacity-80 mt-0.5">${cp.tag}</span>
           </button>
         `;
       }).join('');
 
-      const activeCp = r.checkpoints[state.selectedCheckpointIdx];
-      detailEl.innerHTML = `
-        <div class="flex-1">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400">${activeCp.hour} · ${activeCp.title}</span>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${activeCp.note}</p>
-        </div>
-        <div class="flex items-center gap-3 flex-shrink-0 font-mono text-[11px] bg-white dark:bg-[#111827] px-3 py-2 rounded-lg border border-slate-200 dark:border-[#1E293B]">
-          <div><span class="text-slate-400 block text-[10px]">Intake</span><strong class="text-slate-900 dark:text-white">${activeCp.brix}</strong></div>
-          <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
-          <div><span class="text-slate-400 block text-[10px]">FAN</span><strong class="text-cyan-600 dark:text-cyan-400">${activeCp.fan}</strong></div>
-          <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
-          <div><span class="text-slate-400 block text-[10px]">Viability</span><strong class="text-emerald-600 dark:text-emerald-400">${activeCp.viability}</strong></div>
+      document.querySelectorAll('.cp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCheckpointIdx = Number(btn.dataset.cpIdx);
+          renderCheckpoints();
+        });
+      });
+
+      const selected = r.checkpoints[idx];
+      document.getElementById('checkpointDetail').innerHTML = `
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 flex-shrink-0">${selected.tag}</span>
+          <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-stone-900 dark:text-stone-50">${selected.label}:</strong> ${selected.summary}</p>
         </div>
       `;
     }
@@ -1058,57 +1242,120 @@
 
       const statusBadge = document.getElementById('batchStatusBadge');
       const mitigationBox = document.getElementById('mitigationBox');
-      const mitigationBtn = document.getElementById('mitigationToggleBtn');
       const savingsValue = document.getElementById('savingsValue');
+      const mitigationBtn = document.getElementById('mitigationToggleBtn');
       const mitigationHint = document.getElementById('mitigationHint');
+      const alertsEl = document.getElementById('alertsContainer');
+      const auditBox = document.getElementById('auditLogBox');
+
+      // Top Simulate Drift button
+      const simBtn = document.getElementById('simulateDriftBtn');
+      const simLbl = document.getElementById('simulateDriftLabel');
+      if (state.driftSimulated && !state.aiMitigationOn) {
+        simBtn.className = 'min-h-[38px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-red-600 hover:bg-red-700 text-white border-red-700 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500';
+        simLbl.textContent = 'Drift Active (Reset)';
+      } else {
+        simBtn.className = 'min-h-[38px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-300/80 dark:border-amber-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+        simLbl.textContent = 'Simulate Adjunct Drift';
+      }
+
+      if (state.legacyMode) {
+        statusBadge.textContent = 'Legacy Mode';
+        statusBadge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 border border-stone-200 dark:border-stone-700';
+        mitigationBox.className = 'rounded-xl p-4 border bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800 opacity-80';
+        savingsValue.textContent = 'Unavailable';
+        savingsValue.className = 'text-base font-mono font-bold text-stone-400 mt-0.5';
+        mitigationBtn.textContent = 'Disabled in Legacy View';
+        mitigationBtn.className = 'w-full min-h-[38px] mt-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-300 dark:bg-stone-700 text-stone-600 dark:text-stone-300 cursor-not-allowed';
+        mitigationHint.textContent = 'Basic monitors only notify you after gravity stalls—no automated adjunct compensation.';
+        auditBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-medium text-stone-400">
+            <span>AI Action Log</span>
+            <span>Offline</span>
+          </div>
+          <p class="text-xs text-stone-500">Restore <strong>FermentSense AI</strong> to view automated root-cause mitigations.</p>
+        `;
+        alertsEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-stone-300 dark:border-stone-700 p-4 text-center text-xs text-stone-500 dark:text-stone-400">
+            Basic telemetry monitor active.<br/>No pre-brew adjunct profiling or predictive alerts.
+          </div>
+        `;
+        return;
+      }
 
       if (isDrifted) {
-        statusBadge.textContent = 'DRIFT DETECTED';
-        statusBadge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/40 animate-pulse';
-        mitigationBox.className = 'rounded-lg p-3 border transition-all bg-red-500/10 border-red-500/40';
+        statusBadge.textContent = 'Drift Alert';
+        statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/35';
+        mitigationBox.className = 'rounded-xl p-4 border transition-all bg-red-50/75 dark:bg-red-500/10 border-red-200 dark:border-red-500/35';
+        savingsValue.textContent = brewery.perBatchRisk;
+        savingsValue.className = 'text-base font-mono tabular-nums font-bold text-red-700 dark:text-red-400 mt-0.5';
         mitigationBtn.textContent = 'Apply AI Mitigation';
-        mitigationBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20';
-        savingsValue.textContent = `${brewery.perBatchRisk} AT RISK`;
-        savingsValue.className = 'text-sm font-mono font-bold text-red-600 dark:text-red-400';
-        mitigationHint.textContent = 'Unadjusted adjunct variance will miss terminal gravity. Click Apply AI Mitigation to lock Golden Curve.';
+        mitigationBtn.className = 'w-full min-h-[38px] mt-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-amber-600 hover:bg-amber-700 text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+        mitigationHint.textContent = 'Apply kinetic compensation to bend the predicted cone back onto the Golden Curve.';
       } else {
-        statusBadge.textContent = 'Standardized · Locked';
-        statusBadge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
-        mitigationBox.className = 'rounded-lg p-3 border transition-all bg-emerald-500/10 border-emerald-500/30';
-        mitigationBtn.textContent = 'AI Mitigation: ON';
-        mitigationBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm';
-        savingsValue.textContent = brewery.savingsRange;
-        savingsValue.className = 'text-base font-mono font-bold text-emerald-600 dark:text-emerald-400';
+        statusBadge.textContent = 'Standardized';
+        statusBadge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
+        mitigationBox.className = 'rounded-xl p-4 border transition-all bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30';
+        savingsValue.textContent = brewery.savingsProtected;
+        savingsValue.className = 'text-base font-mono tabular-nums font-bold text-emerald-800 dark:text-emerald-300 mt-0.5';
+        mitigationBtn.textContent = 'AI Mitigation: Active';
+        mitigationBtn.className = 'w-full min-h-[38px] mt-1 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500';
         mitigationHint.textContent = 'Predicted trajectory is actively compensated back onto the Golden Curve.';
       }
 
-      const alertsEl = document.getElementById('alertsContainer');
-      const liveDriftCard = isDrifted ? `
-        <div class="rounded-lg border border-red-500/50 bg-red-500/10 p-3">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-red-500 text-white">URGENT DRIFT</span>
-            <span class="text-[10px] font-mono text-red-500 dark:text-red-400">Live Simulation</span>
+      const compText = r.specs.intake.compensation;
+      const targetTempDisplay = formatTargetTempString(r.kpis.tempTarget);
+      if (isDrifted) {
+        auditBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-amber-300">
+            <span>Pending AI Action</span>
+            <span>Ready</span>
           </div>
-          <p class="text-xs font-bold text-red-700 dark:text-red-300">Adjunct Kinetic Deviation Detected</p>
-          <p class="text-[11px] text-slate-700 dark:text-slate-300 mt-1">Predicted attenuation cone diverging from Golden Curve. Toggle <strong>Apply AI Mitigation</strong> above to auto-correct.</p>
+          <div class="font-mono text-[11px] text-stone-700 dark:text-stone-300 space-y-1 pt-0.5">
+            <div>Hr ${r.currentHour} · Queue: <strong class="text-amber-700 dark:text-amber-400">${compText}</strong></div>
+            <div>Target Lock: ${targetTempDisplay} · ${brewery.perBatchRisk}</div>
+          </div>
+        `;
+      } else {
+        auditBox.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+            <span>Mitigation Receipt</span>
+            <span>Verified</span>
+          </div>
+          <div class="font-mono text-[11px] text-stone-600 dark:text-stone-300 space-y-1 pt-0.5">
+            <div><span class="text-stone-400">Hr 00</span> · Profiled ${r.lotId} (${r.specs.intake.variance})</div>
+            <div><span class="text-stone-400">Hr ${r.currentHour}</span> · Applied <strong class="text-emerald-700 dark:text-emerald-400">${compText}</strong></div>
+            <div><span class="text-stone-400">Now</span> · Locked at <strong>${r.mitigatedMatch.toFixed(1)}%</strong></div>
+          </div>
+        `;
+      }
+
+      const liveDriftCard = isDrifted ? `
+        <div class="rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50/80 dark:bg-red-500/10 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-600 text-white">Urgent Drift</span>
+            <span class="text-[11px] text-red-600 dark:text-red-400">Live Simulation</span>
+          </div>
+          <p class="text-xs font-bold text-red-900 dark:text-red-200 mt-1">Adjunct Kinetic Deviation Detected</p>
+          <p class="text-xs text-stone-700 dark:text-stone-300 mt-1 leading-relaxed">Predicted attenuation cone diverging from Golden Curve. Click <strong>Apply AI Mitigation</strong> above to auto-correct.</p>
         </div>
       ` : '';
 
       const cardsHtml = r.alerts.map(a => {
         const isWarn = a.type === 'warning';
         const pillCls = isWarn
-          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30'
-          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
-        const pillTxt = isWarn ? 'WARNING' : 'PREVENTED';
+          ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
+          : 'bg-emerald-100/80 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300';
+        const pillTxt = isWarn ? 'Watch' : 'Prevented';
         return `
-          <div class="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120] p-3">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${pillCls}">${pillTxt}</span>
-              <span class="text-[10px] font-mono text-slate-400">Root Cause AI</span>
+          <div class="rounded-xl border border-stone-200/80 dark:border-espressoborder bg-stone-50/70 dark:bg-stone-900/60 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${pillCls}">${pillTxt}</span>
+              <span class="text-[11px] text-stone-400">Root Cause AI</span>
             </div>
-            <p class="text-xs font-semibold text-slate-900 dark:text-white">${a.title}</p>
-            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1"><strong class="text-slate-700 dark:text-slate-300">Cause:</strong> ${a.cause}</p>
-            <p class="text-[11px] text-cyan-700 dark:text-cyan-400 mt-1"><strong class="text-slate-700 dark:text-slate-300">Action:</strong> ${a.action}</p>
+            <p class="text-xs font-bold text-stone-900 dark:text-stone-100">${a.title}</p>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed"><strong class="text-stone-700 dark:text-stone-300">Cause:</strong> ${a.cause}</p>
+            <p class="text-xs text-teal-800 dark:text-teal-300 mt-1.5 leading-relaxed"><strong class="text-stone-700 dark:text-stone-300">Action:</strong> ${a.action}</p>
           </div>
         `;
       }).join('');
@@ -1123,36 +1370,36 @@
       if (state.selectedSpecTab === 'intake') {
         const i = r.specs.intake;
         el.innerHTML = `
-          <div class="grid grid-cols-2 gap-2">
-            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
-              <span class="text-[10px] text-slate-400 block">Lot Identifier</span>
-              <span class="font-mono font-semibold text-slate-900 dark:text-white">${i.lotId}</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-3 border border-stone-200/70 dark:border-espressoborder">
+              <span class="text-[11px] text-stone-500 block">Lot Identifier</span>
+              <span class="font-mono font-semibold text-stone-900 dark:text-stone-100 mt-0.5 block">${i.lotId}</span>
             </div>
-            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
-              <span class="text-[10px] text-slate-400 block">Batch Variance</span>
-              <span class="font-mono font-semibold text-amber-600 dark:text-amber-400">${i.variance}</span>
+            <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-3 border border-stone-200/70 dark:border-espressoborder">
+              <span class="text-[11px] text-stone-500 block">Batch Variance</span>
+              <span class="font-mono font-semibold text-amber-700 dark:text-amber-400 mt-0.5 block">${i.variance}</span>
             </div>
-            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
-              <span class="text-[10px] text-slate-400 block">Intake Reading</span>
-              <span class="font-mono font-semibold text-slate-900 dark:text-white">${i.brix}</span>
+            <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-3 border border-stone-200/70 dark:border-espressoborder">
+              <span class="text-[11px] text-stone-500 block">Intake Reading</span>
+              <span class="font-mono font-semibold text-stone-900 dark:text-stone-100 mt-0.5 block">${i.brix}</span>
             </div>
-            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
-              <span class="text-[10px] text-slate-400 block">AI Compensation</span>
-              <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${i.compensation}</span>
+            <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-3 border border-stone-200/70 dark:border-espressoborder">
+              <span class="text-[11px] text-stone-500 block">AI Compensation</span>
+              <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 block">${i.compensation}</span>
             </div>
           </div>
-          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed pt-1">${i.note}</p>
+          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed pt-1">${i.note}</p>
         `;
       } else if (state.selectedSpecTab === 'envelope') {
         const e = r.specs.envelope;
         el.innerHTML = `
-          <div class="space-y-1.5 font-mono text-[11px]">
-            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Min/Max pH Band</span><span class="font-semibold text-slate-900 dark:text-white">${e.phRange}</span></div>
-            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">DO Ceiling</span><span class="font-semibold text-slate-900 dark:text-white">${e.doCeiling}</span></div>
-            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Attenuation Band</span><span class="font-semibold text-emerald-600 dark:text-emerald-400">${e.attenuation}</span></div>
-            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Lag Phase</span><span class="font-semibold text-slate-900 dark:text-white">${e.lagPhase}</span></div>
-            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Peak Attenuation Rate</span><span class="font-semibold text-cyan-600 dark:text-cyan-400">${e.peakRate}</span></div>
-            <div class="flex justify-between py-1.5"><span class="text-slate-500">Terminal Gravity</span><span class="font-semibold text-amber-600 dark:text-amber-400">${e.terminalG}</span></div>
+          <div class="space-y-1 font-mono text-xs">
+            <div class="flex justify-between py-2 border-b border-stone-100 dark:border-stone-800"><span class="text-stone-500 font-sans">pH Band</span><span class="font-semibold text-stone-900 dark:text-stone-100">${e.phRange}</span></div>
+            <div class="flex justify-between py-2 border-b border-stone-100 dark:border-stone-800"><span class="text-stone-500 font-sans">DO Ceiling</span><span class="font-semibold text-stone-900 dark:text-stone-100">${e.doCeiling}</span></div>
+            <div class="flex justify-between py-2 border-b border-stone-100 dark:border-stone-800"><span class="text-stone-500 font-sans">Attenuation</span><span class="font-semibold text-emerald-700 dark:text-emerald-400">${e.attenuation}</span></div>
+            <div class="flex justify-between py-2 border-b border-stone-100 dark:border-stone-800"><span class="text-stone-500 font-sans">Lag Phase</span><span class="font-semibold text-stone-900 dark:text-stone-100">${e.lagPhase}</span></div>
+            <div class="flex justify-between py-2 border-b border-stone-100 dark:border-stone-800"><span class="text-stone-500 font-sans">Peak Rate</span><span class="font-semibold text-teal-700 dark:text-teal-400">${e.peakRate}</span></div>
+            <div class="flex justify-between py-2"><span class="text-stone-500 font-sans">Terminal Gravity</span><span class="font-semibold text-amber-700 dark:text-amber-400">${e.terminalG}</span></div>
           </div>
         `;
       } else {
@@ -1164,20 +1411,20 @@
           { name: 'CO₂ Mass Flow Meter', status: 'Online · L/min' }
         ];
         el.innerHTML = `
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             ${probes.map(p => `
-              <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#1E293B]">
+              <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200/70 dark:border-espressoborder">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  <span class="font-medium text-slate-800 dark:text-slate-200">${p.name}</span>
+                  <span class="font-medium text-stone-800 dark:text-stone-200">${p.name}</span>
                 </div>
-                <span class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">${p.status}</span>
+                <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">${p.status}</span>
               </div>
             `).join('')}
           </div>
-          <div class="mt-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 p-2.5 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-dot flex-shrink-0"></span>
-            <span class="text-[11px] font-mono text-cyan-700 dark:text-cyan-300">Local Edge / On-Prem Golden Curve Sync Active</span>
+          <div class="mt-2 rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/25 p-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 pulse-dot flex-shrink-0"></span>
+            <span class="text-xs font-medium text-teal-800 dark:text-teal-300">Local Edge / On-Prem Golden Curve Sync Active</span>
           </div>
         `;
       }
@@ -1188,7 +1435,9 @@
       const s = r.sensors;
       const isDrifted = state.driftSimulated && !state.aiMitigationOn;
 
-      const liveTemp = (isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp).toFixed(1);
+      const liveTempC = isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp;
+      const liveTempDisplay = formatTempValue(liveTempC);
+      const auxTempDisplay = formatTempValue(parseFloat(s.tiltAuxTemp));
       const livePH = (isDrifted ? r.kpis.ph + 0.09 : r.kpis.ph).toFixed(2);
       const liveDO = isDrifted ? r.kpis.doPpb + 19 : r.kpis.doPpb;
       const co2Flow = isDrifted ? s.co2FlowDrift : s.co2FlowNormal;
@@ -1199,45 +1448,43 @@
       const dotDrift = 'bg-red-500 animate-pulse';
 
       const tile = (name, reading, sub, badge, statusDot, alertBorder = false) => `
-        <div class="rounded-lg border ${alertBorder ? 'border-red-500/50 bg-red-500/5' : 'border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120]'} p-2.5 flex flex-col justify-between gap-1">
-          <div class="flex items-start justify-between gap-1.5">
-            <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">${name}</span>
-            <span class="w-2 h-2 rounded-full flex-shrink-0 mt-0.5 ${statusDot}"></span>
+        <div class="rounded-xl border ${alertBorder ? 'border-red-300 dark:border-red-500/50 bg-red-50/70 dark:bg-red-500/10' : 'border-stone-200/80 dark:border-espressoborder bg-stone-50/70 dark:bg-stone-900/60'} p-3 flex flex-col justify-between gap-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[11px] font-medium text-stone-600 dark:text-stone-300 leading-snug">${name}</span>
+            <span class="w-2 h-2 rounded-full flex-shrink-0 mt-1 ${statusDot}"></span>
           </div>
-          <div class="font-mono ${isExpanded ? 'text-base' : 'text-sm'} font-bold text-slate-900 dark:text-white leading-tight">${reading}</div>
-          <div class="flex items-center justify-between gap-1 text-[10px] font-mono">
-            <span class="text-slate-500 dark:text-slate-400 truncate">${sub}</span>
-            <span class="${alertBorder ? 'text-red-500 font-semibold' : 'text-cyan-600 dark:text-cyan-400'} whitespace-nowrap">${badge}</span>
+          <div class="font-mono tabular-nums ${isExpanded ? 'text-base' : 'text-sm'} font-bold text-stone-900 dark:text-stone-50 leading-tight">${reading}</div>
+          <div class="flex items-center justify-between gap-1.5 text-[11px]">
+            <span class="text-stone-500 dark:text-stone-400 truncate">${sub}</span>
+            <span class="font-mono ${alertBorder ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-teal-700 dark:text-teal-400'} whitespace-nowrap">${badge}</span>
           </div>
         </div>
       `;
 
-      const grid4 = isExpanded ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5' : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
-      const grid2 = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      const grid4 = isExpanded ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' : 'grid grid-cols-2 sm:grid-cols-4 gap-2.5';
+      const grid2 = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
 
       return `
-        <!-- Group 1: Inline / In-Tank Continuous Probes -->
         <div>
-          <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Inline / In-Tank Continuous Probes</p>
+          <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 mb-2">In-Tank Continuous Probes</p>
           <div class="${grid4}">
-            ${tile('Tilt Pro Wireless Hydrometer', `${r.kpis.gravityP.toFixed(1)} °P`, `SG ${r.kpis.sg} · Aux ${s.tiltAuxTemp}`, isDrifted ? 'Stall Risk' : 'Live 1Hz', isDrifted ? dotWarn : dotNormal, false)}
-            ${tile('Omega/IFM Tri-Clamp Pt100 RTD', `${liveTemp} °C`, `Target ${r.kpis.tempTarget}`, isDrifted ? '-0.7°C Drift' : 'Locked', isDrifted ? dotDrift : dotNormal, isDrifted)}
-            ${tile('Endress+Hauser Orbisint CPS11/12', `${livePH} pH`, `${r.specs.envelope.phRange}`, isDrifted ? '+0.09 pH' : 'In Band', isDrifted ? dotWarn : dotNormal, false)}
-            ${tile('Sensirion SFM3000-200C', `${co2Flow}`, `${co2Mass} CO₂`, isDrifted ? 'Flow Drop!' : 'Nominal', isDrifted ? dotDrift : dotNormal, isDrifted)}
+            ${tile('Tilt Pro Wireless Hydrometer', formatGravityPrimary(r.kpis.gravityP), `${formatGravitySecondary(r.kpis.gravityP, r.kpis.sg)} · Aux ${auxTempDisplay}`, isDrifted ? 'Stall Risk' : 'Live 1Hz', isDrifted ? dotWarn : dotNormal, false)}
+            ${tile('Omega/IFM Tri-Clamp Pt100 RTD', liveTempDisplay, `Target ${formatTargetTempString(r.kpis.tempTarget)}`, isDrifted ? (state.unitSystem === 'us' ? '-1.3°F' : '-0.7°C') : 'Locked', isDrifted ? dotDrift : dotNormal, isDrifted)}
+            ${tile('Endress+Hauser Orbisint pH', `${livePH} pH`, `${r.specs.envelope.phRange}`, isDrifted ? '+0.09 pH' : 'In Band', isDrifted ? dotWarn : dotNormal, false)}
+            ${tile('Sensirion SFM3000 CO₂ Flow', `${co2Flow}`, `${co2Mass} CO₂`, isDrifted ? 'Flow Drop' : 'Nominal', isDrifted ? dotDrift : dotNormal, isDrifted)}
           </div>
         </div>
 
-        <!-- Group 2 & 3 Side-by-Side: At-Tank Verification + Pre-Brew Intake Lab -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
-            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">At-Tank Verification &amp; Dissolved O₂</p>
+            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 mb-2">At-Tank Verification &amp; Dissolved O₂</p>
             <div class="${grid2}">
-              ${tile('Anton Paar EasyDens', `${r.kpis.gravityP.toFixed(1)} °P`, `SG ${r.kpis.sg}`, `Δ ${s.easyDensDelta}`, dotNormal, false)}
-              ${tile('Hanna HI98193 Portable DO', `${liveDO} ppb`, `Max ${r.kpis.doMax}`, isDrifted ? 'O₂ Spike!' : 'Safe', isDrifted ? dotDrift : dotNormal, isDrifted)}
+              ${tile('Anton Paar EasyDens', formatGravityPrimary(r.kpis.gravityP), formatGravitySecondary(r.kpis.gravityP, r.kpis.sg), `Δ ${s.easyDensDelta}`, dotNormal, false)}
+              ${tile('Hanna HI98193 Portable DO', `${liveDO} ppb`, `Max ${r.kpis.doMax}`, isDrifted ? 'O₂ Spike' : 'Safe', isDrifted ? dotDrift : dotNormal, isDrifted)}
             </div>
           </div>
           <div>
-            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Pre-Brew Intake Lab (Lot Profiling)</p>
+            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 mb-2">Pre-Brew Intake Lab (Lot Profiling)</p>
             <div class="${grid2}">
               ${tile('Hanna HI96841 Refractometer', `${s.refractometerVal}`, `${s.refractometerNote}`, 'Profiled', dotNormal, false)}
               ${tile('Hanna HI981032 Foodcare pH', `${s.intakePhVal}`, `${s.intakePhNote}`, 'Verified', dotNormal, false)}
@@ -1245,14 +1492,13 @@
           </div>
         </div>
 
-        <!-- Edge Hardware Footer Bar -->
-        <div class="rounded-lg border border-cyan-500/30 bg-cyan-500/5 dark:bg-cyan-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-xl border border-stone-200/80 dark:border-espressoborder bg-stone-50/90 dark:bg-stone-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-            <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Edge Telemetry Bridge</span>
-            <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">(ESP32 / RPi CM4 · Tri-Clamp Gateway)</span>
+            <span class="text-xs font-semibold text-stone-800 dark:text-stone-100">Edge Telemetry Bridge</span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">(Tri-Clamp Gateway)</span>
           </div>
-          <span class="text-[10px] font-mono text-cyan-700 dark:text-cyan-300">MQTT Encrypted · Local Buffer Ready · 0 unsynced · CIP Sealed</span>
+          <span class="text-xs font-mono text-teal-700 dark:text-teal-400">Encrypted MQTT · Local Buffer Ready · CIP Sealed</span>
         </div>
       `;
     }
@@ -1268,12 +1514,12 @@
       const pulse = document.getElementById('sensorWindowPulse');
       if (isDrifted) {
         badge.textContent = '9/9 Online · 3 Alerts';
-        badge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/35';
-        pulse.className = 'w-2 h-2 rounded-full bg-red-500 pulse-dot';
+        badge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/35';
+        pulse.className = 'w-2.5 h-2.5 rounded-full bg-red-500 pulse-dot';
       } else {
         badge.textContent = '9/9 Online';
-        badge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
-        pulse.className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-dot';
+        badge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30';
+        pulse.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot';
       }
 
       document.getElementById('compactSensorContent').innerHTML = buildSensorMarkup(false);
@@ -1286,18 +1532,33 @@
       const isDark = getIsDark();
       const isDrifted = state.driftSimulated && !state.aiMitigationOn;
 
-      // Update cone legend
+      document.getElementById('legacyBanner').classList.toggle('hidden', !state.legacyMode);
+      document.getElementById('legendGolden').classList.toggle('hidden', state.legacyMode);
+      document.getElementById('legendCone').classList.toggle('hidden', state.legacyMode);
+
+      const legacyBtn = document.getElementById('legacyToggleBtn');
+      const legacyDot = document.getElementById('legacyToggleDot');
+      const legacyLbl = document.getElementById('legacyToggleLabel');
+      if (state.legacyMode) {
+        legacyBtn.className = 'min-h-[34px] flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-stone-800 text-stone-50 border-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+        legacyDot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        legacyLbl.textContent = 'View: Legacy Monitor';
+      } else {
+        legacyBtn.className = 'min-h-[34px] flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-stone-50 dark:bg-stone-900 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+        legacyDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        legacyLbl.textContent = 'View: FermentSense AI';
+      }
+
       const coneSwatch = document.getElementById('coneLegendSwatch');
       const coneLabel = document.getElementById('coneLegendLabel');
       if (isDrifted) {
-        coneSwatch.className = 'w-3.5 h-3 rounded-sm bg-red-500/25 border border-red-500/60';
-        coneLabel.textContent = 'Unadjusted Drift Cone (Off-Spec Risk)';
+        coneSwatch.className = 'w-3.5 h-3 rounded bg-red-500/20 border border-red-500/50';
+        coneLabel.textContent = 'Unadjusted Drift Cone';
       } else {
-        coneSwatch.className = 'w-3.5 h-3 rounded-sm bg-emerald-500/25 border border-emerald-500/50';
-        coneLabel.textContent = 'AI-Standardized Prediction Band';
+        coneSwatch.className = 'w-3.5 h-3 rounded bg-emerald-500/20 border border-emerald-600/40';
+        coneLabel.textContent = 'AI Prediction Band';
       }
 
-      // Slice data based on timeRange
       let startIdx = 0;
       let endIdx = r.hours.length;
       if (state.timeRange === '24h') {
@@ -1308,76 +1569,96 @@
         endIdx = Math.min(r.hours.length, r.currentIdx + 4);
       }
 
+      const convertVal = (v) => {
+        if (v === null || v === undefined) return null;
+        if (state.unitSystem === 'us' && state.metric === 'gravity') return Number(platoToSG(v).toFixed(3));
+        if (state.unitSystem === 'us' && state.metric === 'temp') return Number(cToF(v).toFixed(1));
+        return v;
+      };
+      const displayUnit = (state.unitSystem === 'us' && state.metric === 'gravity')
+        ? 'SG'
+        : ((state.unitSystem === 'us' && state.metric === 'temp') ? '°F' : s.unit);
+
       const labels = r.hours.slice(startIdx, endIdx).map(h => `Hr ${h}`);
-      const goldenData = s.golden.slice(startIdx, endIdx);
-      const actualData = s.actual.slice(startIdx, endIdx);
-      const upperBand = (isDrifted ? s.driftHigh : s.mitHigh).slice(startIdx, endIdx);
-      const lowerBand = (isDrifted ? s.driftLow : s.mitLow).slice(startIdx, endIdx);
+      const goldenData = s.golden.slice(startIdx, endIdx).map(convertVal);
+      const actualData = s.actual.slice(startIdx, endIdx).map(convertVal);
+      const upperBand = (isDrifted ? s.driftHigh : s.mitHigh).slice(startIdx, endIdx).map(convertVal);
+      const lowerBand = (isDrifted ? s.driftLow : s.mitLow).slice(startIdx, endIdx).map(convertVal);
+      const nowLocalIdx = r.currentIdx - startIdx;
 
-      const bandBg = isDrifted ? 'rgba(239, 68, 68, 0.20)' : 'rgba(16, 185, 129, 0.18)';
-      const bandBorder = isDrifted ? 'rgba(239, 68, 68, 0.65)' : 'rgba(16, 185, 129, 0.55)';
-      const gridColor = isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(226, 232, 240, 0.9)';
-      const tickColor = isDark ? '#94A3B8' : '#64748B';
+      const actualColor = isDark ? '#2DD4BF' : '#0F766E';
+      const goldenColor = isDark ? '#F59E0B' : '#D97706';
+      const bandBg = isDrifted ? 'rgba(220, 38, 38, 0.16)' : 'rgba(21, 128, 61, 0.14)';
+      const bandBorder = isDrifted ? 'rgba(220, 38, 38, 0.55)' : 'rgba(21, 128, 61, 0.45)';
+      const gridColor = isDark ? 'rgba(68, 64, 60, 0.5)' : 'rgba(231, 229, 228, 0.9)';
+      const tickColor = isDark ? '#A8A29E' : '#78716C';
 
-      const ctx = document.getElementById('goldenCurveChart').getContext('2d');
+      const datasets = [
+        {
+          label: 'Live Telemetry',
+          data: actualData,
+          borderColor: actualColor,
+          backgroundColor: actualColor,
+          borderWidth: 3,
+          pointRadius: 3.5,
+          pointHoverRadius: 6,
+          tension: 0.32,
+          fill: false,
+          order: 1
+        }
+      ];
+
+      if (!state.legacyMode) {
+        datasets.push(
+          {
+            label: 'Golden Curve (Target)',
+            data: goldenData,
+            borderColor: goldenColor,
+            borderWidth: 2.5,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            tension: 0.35,
+            fill: false,
+            order: 2
+          },
+          {
+            label: isDrifted ? 'Drift Cone (Upper)' : 'AI Prediction (Upper)',
+            data: upperBand,
+            borderColor: bandBorder,
+            borderWidth: 1.5,
+            borderDash: [3, 3],
+            pointRadius: 0,
+            tension: 0.35,
+            fill: false,
+            order: 3
+          },
+          {
+            label: isDrifted ? 'Drift Cone (Lower)' : 'AI Prediction (Lower)',
+            data: lowerBand,
+            borderColor: bandBorder,
+            backgroundColor: bandBg,
+            borderWidth: 1.5,
+            borderDash: [3, 3],
+            pointRadius: 0,
+            tension: 0.35,
+            fill: '-1',
+            order: 4
+          }
+        );
+      }
+
+      const canvas = document.getElementById('goldenCurveChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
       if (chartInstance) {
         chartInstance.destroy();
       }
 
       chartInstance = new Chart(ctx, {
         type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Golden Curve (Target)',
-              data: goldenData,
-              borderColor: '#F59E0B',
-              borderWidth: 2.5,
-              borderDash: [6, 4],
-              pointRadius: 0,
-              pointHoverRadius: 5,
-              tension: 0.35,
-              fill: false,
-              order: 2
-            },
-            {
-              label: 'Actual Tank Telemetry',
-              data: actualData,
-              borderColor: '#06B6D4',
-              backgroundColor: '#06B6D4',
-              borderWidth: 3,
-              pointRadius: 3,
-              pointHoverRadius: 6,
-              tension: 0.3,
-              fill: false,
-              order: 1
-            },
-            {
-              label: isDrifted ? 'Drift Cone (Upper)' : 'AI Prediction (Upper)',
-              data: upperBand,
-              borderColor: bandBorder,
-              borderWidth: 1.5,
-              borderDash: [3, 3],
-              pointRadius: 0,
-              tension: 0.35,
-              fill: false,
-              order: 3
-            },
-            {
-              label: isDrifted ? 'Drift Cone (Lower)' : 'AI Prediction (Lower)',
-              data: lowerBand,
-              borderColor: bandBorder,
-              backgroundColor: bandBg,
-              borderWidth: 1.5,
-              borderDash: [3, 3],
-              pointRadius: 0,
-              tension: 0.35,
-              fill: '-1', // Fill between Lower and Upper band
-              order: 4
-            }
-          ]
-        },
+        data: { labels, datasets },
+        plugins: [nowLinePlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1387,17 +1668,24 @@
           },
           plugins: {
             legend: { display: false },
+            nowLinePlugin: {
+              nowIdx: nowLocalIdx,
+              label: `NOW · Day ${r.day}`,
+              isDark
+            },
             tooltip: {
-              backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-              titleColor: isDark ? '#F8FAFC' : '#0F172A',
-              bodyColor: isDark ? '#CBD5E1' : '#334155',
-              borderColor: isDark ? '#334155' : '#CBD5E1',
+              backgroundColor: isDark ? '#1C1917' : '#FFFFFF',
+              titleColor: isDark ? '#FAFAF9' : '#1C1917',
+              bodyColor: isDark ? '#D6D3D1' : '#44403C',
+              borderColor: isDark ? '#44403C' : '#E7E5E4',
               borderWidth: 1,
-              padding: 10,
+              padding: 12,
+              cornerRadius: 10,
               callbacks: {
                 label: (ctx) => {
                   if (ctx.parsed.y === null) return null;
-                  return `${ctx.dataset.label}: ${ctx.parsed.y} ${s.unit}`;
+                  const valStr = displayUnit === 'SG' ? Number(ctx.parsed.y).toFixed(3) : ctx.parsed.y;
+                  return `${ctx.dataset.label}: ${valStr} ${displayUnit}`;
                 }
               }
             }
@@ -1412,7 +1700,7 @@
               ticks: {
                 color: tickColor,
                 font: { family: 'JetBrains Mono', size: 11 },
-                callback: (val) => `${val} ${s.unit}`
+                callback: (val) => displayUnit === 'SG' ? `${Number(val).toFixed(3)}` : `${val} ${displayUnit}`
               }
             }
           }
@@ -1424,214 +1712,359 @@
       const brewery = BREWERIES[state.brewery];
       document.getElementById('fleetBreweryName').textContent = `${brewery.name} — 8 Active Cellar Tanks`;
 
-      const primaryTanks = RECIPES.map(r => ({
-        tank: r.tank,
-        name: r.name,
-        lotId: r.lotId,
-        day: r.day,
-        totalDays: r.totalDays,
-        plato: `${r.kpis.gravityP.toFixed(1)} °P`,
-        temp: `${r.kpis.temp.toFixed(1)} °C`,
-        match: r.id === state.selectedRecipeId && state.driftSimulated && !state.aiMitigationOn ? r.driftedMatch : r.mitigatedMatch,
-        status: r.id === state.selectedRecipeId && state.driftSimulated && !state.aiMitigationOn ? 'Drift Watch' : 'Standardized',
-        mitigation: r.alerts[0].title,
-        linkRecipeId: r.id
+      const primaryTanks = RECIPES.map(r => {
+        const isDrifted = r.id === state.selectedRecipeId && state.driftSimulated && !state.aiMitigationOn;
+        return {
+          tank: r.tank,
+          name: r.name,
+          lotId: r.lotId,
+          day: r.day,
+          totalDays: r.totalDays,
+          plato: formatGravityPrimary(r.kpis.gravityP),
+          temp: formatTempValue(isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp),
+          match: isDrifted ? r.driftedMatch : r.mitigatedMatch,
+          status: isDrifted ? 'Drift Watch' : 'Standardized',
+          mitigation: r.alerts[0].title,
+          linkRecipeId: r.id
+        };
+      });
+
+      const extraFormatted = EXTRA_FLEET_TANKS.map(t => ({
+        ...t,
+        plato: formatGravityPrimary(parseFloat(t.plato)),
+        temp: formatTempValue(parseFloat(t.temp))
       }));
 
-      const allTanks = [...primaryTanks, ...EXTRA_FLEET_TANKS].sort((a, b) => a.tank.localeCompare(b.tank));
+      const allTanks = [...primaryTanks, ...extraFormatted].sort((a, b) => a.tank.localeCompare(b.tank));
+
+      const avgMatch = allTanks.reduce((sum, t) => sum + t.match, 0) / allTanks.length;
+      const fleetAvgEl = document.getElementById('fleetAvgMatch');
+      if (fleetAvgEl) {
+        fleetAvgEl.textContent = `${avgMatch.toFixed(1)}%`;
+        fleetAvgEl.className = avgMatch < 94
+          ? 'text-3xl font-mono tabular-nums font-bold text-amber-600 dark:text-amber-400'
+          : 'text-3xl font-mono tabular-nums font-bold text-teal-700 dark:text-teal-400';
+      }
 
       document.getElementById('fleetGrid').innerHTML = allTanks.map(t => {
-        const pct = Math.min(100, Math.round((t.day / t.totalDays) * 100));
-        const isWarn = t.status === 'Drift Watch';
+        const isWarn = t.status !== 'Standardized';
         const badgeCls = isWarn
-          ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/35'
-          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+          ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+          : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300';
+        const barColor = isWarn ? 'bg-red-500' : 'bg-teal-600 dark:bg-teal-400';
 
         return `
-          <div onclick="jumpFromFleet('${t.linkRecipeId}')" class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] hover:border-cyan-500/60 p-4 transition-all cursor-pointer flex flex-col justify-between gap-3">
+          <button data-link-recipe="${t.linkRecipeId}" class="fleet-tank-card text-left rounded-2xl border ${isWarn ? 'border-red-300 dark:border-red-500/50 bg-red-50/50 dark:bg-red-500/10' : 'border-stone-200/80 dark:border-espressoborder bg-white dark:bg-espressocard'} p-5 shadow-soft hover:shadow-cardhover hover:border-amber-400 dark:hover:border-amber-500/50 transition-all cursor-pointer flex flex-col gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-teal-700 dark:text-teal-400">${t.tank} · Day ${t.day}/${t.totalDays}</span>
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full ${badgeCls}">${t.status}</span>
+            </div>
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${t.tank}</span>
-                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${t.status}</span>
-              </div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white mt-2.5">${t.name}</h3>
-              <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.lotId} · Day ${t.day}/${t.totalDays}</p>
+              <h3 class="font-display text-base font-bold text-stone-900 dark:text-stone-50">${t.name}</h3>
+              <p class="text-xs font-mono text-stone-500 dark:text-stone-400 mt-0.5">${t.lotId}</p>
             </div>
-
-            <div class="space-y-2">
-              <div class="flex justify-between font-mono text-xs">
-                <span class="text-slate-500 dark:text-slate-400">${t.plato} · ${t.temp}</span>
-                <span class="font-bold ${isWarn ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}">${t.match.toFixed(1)}% Match</span>
+            <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+              <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-2.5 border border-stone-100 dark:border-stone-800">
+                <span class="text-[11px] font-sans text-stone-500 block">Gravity</span>
+                <strong class="text-stone-900 dark:text-stone-100 tabular-nums">${t.plato}</strong>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full rounded-full ${isWarn ? 'bg-red-500' : 'bg-gradient-to-r from-cyan-500 to-amber-500'}" style="width: ${pct}%"></div>
+              <div class="rounded-xl bg-stone-50 dark:bg-stone-900/70 p-2.5 border border-stone-100 dark:border-stone-800">
+                <span class="text-[11px] font-sans text-stone-500 block">Temp</span>
+                <strong class="text-stone-900 dark:text-stone-100 tabular-nums">${t.temp}</strong>
               </div>
-              <p class="text-[11px] text-cyan-700 dark:text-cyan-400 truncate pt-1">⚡ ${t.mitigation}</p>
             </div>
-          </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-stone-500">Golden Match</span>
+                <strong class="font-mono tabular-nums ${isWarn ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}">${t.match.toFixed(1)}%</strong>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-stone-200/80 dark:bg-stone-800 overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, t.match)}%"></div>
+              </div>
+            </div>
+            <p class="text-xs text-stone-500 dark:text-stone-400 truncate border-t border-stone-100 dark:border-stone-800 pt-2.5">AI: ${t.mitigation}</p>
+          </button>
         `;
       }).join('');
+
+      document.querySelectorAll('.fleet-tank-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.selectedRecipeId = card.dataset.linkRecipe;
+          state.fleetViewOpen = false;
+          updateViewVisibility();
+          updateAll();
+        });
+      });
+    }
+
+    function renderCertificateModal() {
+      const r = getRecipe();
+      const brewery = BREWERIES[state.brewery];
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+      const matchVal = isDrifted ? r.driftedMatch : (state.aiMitigationOn ? r.mitigatedMatch : r.baseMatch);
+
+      document.getElementById('certSubtitle').textContent = `${brewery.name} · ${r.tank} · ${r.lotId}`;
+      document.getElementById('certHash').textContent = `Twin Hash: FS-2026-${r.lotId.replace(/[^A-Z0-9]/g, '')}-${Math.round(matchVal * 10)}`;
+
+      const statusPill = isDrifted
+        ? `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300">Action Required · Drift Active</span>`
+        : `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">Certified · Golden Curve Locked</span>`;
+
+      document.getElementById('certBody').innerHTML = `
+        <div class="rounded-xl border border-stone-200 dark:border-espressoborder bg-stone-50 dark:bg-stone-900/70 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Recipe &amp; Adjunct Lot</p>
+            <p class="font-display text-lg font-bold text-stone-900 dark:text-stone-50 mt-0.5">${r.name} (${r.lotId})</p>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">${r.adjunctFull}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-stone-500">Golden Curve Match</p>
+            <p class="text-3xl font-mono tabular-nums font-bold ${isDrifted ? 'text-red-600' : 'text-amber-600 dark:text-amber-400'}">${matchVal.toFixed(1)}%</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-stone-600 dark:text-stone-400">Compliance Status</span>
+          ${statusPill}
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+          <div class="rounded-xl border border-stone-200 dark:border-espressoborder p-3">
+            <span class="text-[11px] font-sans text-stone-500 block">Predicted ABV</span>
+            <strong class="text-stone-900 dark:text-stone-100 mt-0.5 block">${r.predictedABV}</strong>
+          </div>
+          <div class="rounded-xl border border-stone-200 dark:border-espressoborder p-3">
+            <span class="text-[11px] font-sans text-stone-500 block">Terminal Gravity</span>
+            <strong class="text-stone-900 dark:text-stone-100 mt-0.5 block">${r.specs.envelope.terminalG}</strong>
+          </div>
+          <div class="rounded-xl border border-stone-200 dark:border-espressoborder p-3">
+            <span class="text-[11px] font-sans text-stone-500 block">pH Envelope</span>
+            <strong class="text-emerald-700 dark:text-emerald-400 mt-0.5 block">${r.specs.envelope.phRange}</strong>
+          </div>
+          <div class="rounded-xl border border-stone-200 dark:border-espressoborder p-3">
+            <span class="text-[11px] font-sans text-stone-500 block">DO Ceiling</span>
+            <strong class="text-teal-700 dark:text-teal-400 mt-0.5 block">${r.specs.envelope.doCeiling.split(' ')[0]} ppb</strong>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 p-3.5 text-xs space-y-1">
+          <p class="font-semibold text-emerald-800 dark:text-emerald-300">AI Adjunct Standardization Applied:</p>
+          <p class="text-stone-700 dark:text-stone-300 font-mono">${r.specs.intake.variance} → Compensated via <strong>${r.specs.intake.compensation}</strong></p>
+          <p class="text-stone-600 dark:text-stone-400 leading-relaxed">${r.specs.intake.note}</p>
+        </div>
+      `;
+    }
+
+    function updateViewVisibility() {
+      const controlEl = document.getElementById('controlTowerView');
+      const fleetEl = document.getElementById('fleetOverviewView');
+      const fleetLbl = document.getElementById('fleetToggleLabel');
+
+      if (state.fleetViewOpen) {
+        controlEl.classList.add('hidden');
+        fleetEl.classList.remove('hidden');
+        fleetEl.classList.add('flex');
+        fleetLbl.textContent = 'Back to Tank Twin';
+      } else {
+        controlEl.classList.remove('hidden');
+        fleetEl.classList.add('hidden');
+        fleetEl.classList.remove('flex');
+        fleetLbl.textContent = 'Cellar Fleet (8)';
+      }
     }
 
     function updateAll() {
-      renderRecipeList();
-      renderKPIs();
-      renderCheckpoints();
-      renderActionPrevention();
-      renderSpecs();
-      renderSensorWindow();
-      renderChart();
-      renderFleetOverview();
-
-      // Update Simulate Drift button appearance
-      const driftBtn = document.getElementById('simulateDriftBtn');
-      const driftLbl = document.getElementById('simulateDriftLabel');
-      if (state.driftSimulated) {
-        driftBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/50';
-        driftLbl.textContent = 'Drift Active (Reset)';
-      } else {
-        driftBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border-amber-500/40';
-        driftLbl.textContent = 'Simulate Adjunct Drift';
-      }
-    }
-
-    // =========================================================================
-    // 5. INTERACTION HANDLERS
-    // =========================================================================
-    window.selectRecipe = function(id) {
-      state.selectedRecipeId = id;
-      state.driftSimulated = false;
-      state.aiMitigationOn = true;
-      state.selectedCheckpointIdx = 2;
-      updateAll();
-    };
-
-    window.selectCheckpoint = function(idx) {
-      state.selectedCheckpointIdx = idx;
-      renderCheckpoints();
-    };
-
-    window.jumpFromFleet = function(recipeId) {
-      state.selectedRecipeId = recipeId;
-      toggleFleetView(false);
-      updateAll();
-    };
-
-    function toggleFleetView(forceState) {
-      state.fleetViewOpen = typeof forceState === 'boolean' ? forceState : !state.fleetViewOpen;
-      const tower = document.getElementById('controlTowerView');
-      const fleet = document.getElementById('fleetOverviewView');
-      const btnLabel = document.getElementById('fleetToggleLabel');
-
-      if (state.fleetViewOpen) {
-        tower.classList.add('hidden');
-        fleet.classList.remove('hidden');
-        fleet.classList.add('flex');
-        btnLabel.textContent = 'Single-Tank Control Tower';
-        renderFleetOverview();
-      } else {
-        fleet.classList.add('hidden');
-        fleet.classList.remove('flex');
-        tower.classList.remove('hidden');
-        btnLabel.textContent = 'Multi-Tank Fleet Overview';
-        renderChart();
-      }
-    }
-
-    // Wire up DOM events
-    document.getElementById('brewerySelect').addEventListener('change', (e) => {
-      state.brewery = e.target.value;
-      updateAll();
-    });
-
-    document.querySelectorAll('.range-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.timeRange = btn.dataset.range;
-        document.querySelectorAll('.range-btn').forEach(b => {
-          b.className = 'range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-        });
-        btn.className = 'range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
-        renderChart();
-      });
-    });
-
-    document.querySelectorAll('.metric-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.metric = btn.dataset.metric;
-        document.querySelectorAll('.metric-btn').forEach(b => {
-          b.className = 'metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-        });
-        btn.className = 'metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
-        renderChart();
-      });
-    });
-
-    document.querySelectorAll('.spec-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selectedSpecTab = btn.dataset.spec;
-        document.querySelectorAll('.spec-tab').forEach(b => {
-          b.className = 'spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-        });
-        btn.className = 'spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+      try {
+        renderRecipeList();
+        renderKPIs();
+        renderCheckpoints();
+        renderActionPrevention();
         renderSpecs();
-      });
-    });
-
-    document.getElementById('simulateDriftBtn').addEventListener('click', () => {
-      if (!state.driftSimulated) {
-        state.driftSimulated = true;
-        state.aiMitigationOn = false; // Show the unmitigated drift cone immediately
-      } else {
-        state.driftSimulated = false;
-        state.aiMitigationOn = true;
+        renderSensorWindow();
+        renderChart();
+        renderFleetOverview();
+      } catch (err) {
+        console.error('FermentSense render error:', err);
       }
-      if (state.fleetViewOpen) toggleFleetView(false);
-      updateAll();
-    });
+    }
 
-    document.getElementById('mitigationToggleBtn').addEventListener('click', () => {
-      state.aiMitigationOn = !state.aiMitigationOn;
-      updateAll();
-    });
+    // =========================================================================
+    // 5. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function initApp() {
+      document.getElementById('brewerySelect').addEventListener('change', (e) => {
+        state.brewery = e.target.value;
+        updateAll();
+      });
 
-    document.getElementById('fleetToggleBtn').addEventListener('click', () => toggleFleetView());
-    document.getElementById('backToControlBtn').addEventListener('click', () => toggleFleetView(false));
+      // Unit System Toggle
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.unitSystem = btn.dataset.unit;
+          document.querySelectorAll('.unit-btn').forEach(b => {
+            b.className = 'unit-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer';
+          });
+          btn.className = 'unit-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer';
+          updateAll();
+        });
+      });
 
-    // Pop-Out Sensor Telemetry Modal handlers
-    const sensorModal = document.getElementById('sensorModalOverlay');
-    document.getElementById('popOutSensorsBtn').addEventListener('click', () => {
-      renderSensorWindow();
-      sensorModal.classList.remove('hidden');
-      sensorModal.classList.add('flex');
-    });
-    document.getElementById('closeSensorModalBtn').addEventListener('click', () => {
-      sensorModal.classList.add('hidden');
-      sensorModal.classList.remove('flex');
-    });
-    sensorModal.addEventListener('click', (e) => {
-      if (e.target === sensorModal) {
+      // Time Range Toggle
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeRange = btn.dataset.range;
+          document.querySelectorAll('.range-btn').forEach(b => {
+            b.className = 'range-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer';
+          });
+          btn.className = 'range-btn min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer';
+          renderChart();
+        });
+      });
+
+      // Metric Tabs
+      document.querySelectorAll('.metric-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.metric = btn.dataset.metric;
+          document.querySelectorAll('.metric-btn').forEach(b => {
+            b.className = 'metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer';
+          });
+          btn.className = 'metric-btn px-3 py-1 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm cursor-pointer';
+          renderChart();
+        });
+      });
+
+      // Simulate Adjunct Drift
+      document.getElementById('simulateDriftBtn').addEventListener('click', () => {
+        if (state.driftSimulated && !state.aiMitigationOn) {
+          state.driftSimulated = false;
+          state.aiMitigationOn = true;
+        } else {
+          state.legacyMode = false;
+          state.driftSimulated = true;
+          state.aiMitigationOn = false;
+        }
+        updateAll();
+      });
+
+      // AI Mitigation Toggle
+      document.getElementById('mitigationToggleBtn').addEventListener('click', () => {
+        if (state.legacyMode) return;
+        if (!state.aiMitigationOn) {
+          state.aiMitigationOn = true;
+          state.driftSimulated = false;
+        } else {
+          state.driftSimulated = true;
+          state.aiMitigationOn = false;
+        }
+        updateAll();
+      });
+
+      // Legacy Monitor Comparison Toggle
+      document.getElementById('legacyToggleBtn').addEventListener('click', () => {
+        state.legacyMode = !state.legacyMode;
+        updateAll();
+      });
+      document.getElementById('exitLegacyBtn').addEventListener('click', () => {
+        state.legacyMode = false;
+        updateAll();
+      });
+
+      // Spec Tabs
+      document.querySelectorAll('.spec-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.selectedSpecTab = tab.dataset.spec;
+          document.querySelectorAll('.spec-tab').forEach(t => {
+            t.className = 'spec-tab px-2 py-1.5 text-xs font-medium rounded-lg transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer';
+          });
+          tab.className = 'spec-tab px-2 py-1.5 text-xs font-medium rounded-lg transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-50 shadow-sm cursor-pointer';
+          renderSpecs();
+        });
+      });
+
+      // Fleet Overview Toggle
+      document.getElementById('fleetToggleBtn').addEventListener('click', () => {
+        state.fleetViewOpen = !state.fleetViewOpen;
+        updateViewVisibility();
+        if (state.fleetViewOpen) renderFleetOverview();
+      });
+      document.getElementById('backToControlBtn').addEventListener('click', () => {
+        state.fleetViewOpen = false;
+        updateViewVisibility();
+      });
+
+      // Light / Espresso Dark Mode Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        renderChart();
+      });
+
+      // Sensor Pop-Out Modal
+      const sensorModal = document.getElementById('sensorModalOverlay');
+      const closeSensorModal = () => {
         sensorModal.classList.add('hidden');
         sensorModal.classList.remove('flex');
-      }
-    });
+      };
+      document.getElementById('popOutSensorsBtn').addEventListener('click', () => {
+        sensorModal.classList.remove('hidden');
+        sensorModal.classList.add('flex');
+      });
+      document.getElementById('closeSensorModalBtn').addEventListener('click', closeSensorModal);
+      sensorModal.addEventListener('click', (e) => {
+        if (e.target === sensorModal) closeSensorModal();
+      });
 
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-      renderChart();
-    });
+      // Batch Compliance Certificate Modal
+      const certModal = document.getElementById('certModalOverlay');
+      const closeCertModal = () => {
+        certModal.classList.add('hidden');
+        certModal.classList.remove('flex');
+      };
+      document.getElementById('openCertBtn').addEventListener('click', () => {
+        renderCertificateModal();
+        certModal.classList.remove('hidden');
+        certModal.classList.add('flex');
+      });
+      document.getElementById('closeCertModalBtn').addEventListener('click', closeCertModal);
+      certModal.addEventListener('click', (e) => {
+        if (e.target === certModal) closeCertModal();
+      });
 
-    // Live "Synced Xs ago" counter
-    let syncSec = 4;
-    setInterval(() => {
-      syncSec = syncSec >= 8 ? 1 : syncSec + 1;
-      const el = document.getElementById('syncSeconds');
-      if (el) el.textContent = syncSec;
-    }, 1000);
+      // Escape key closes open modals (WCAG keyboard nav)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSensorModal();
+          closeCertModal();
+        }
+      });
 
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('copyCertBtn').addEventListener('click', () => {
+        const r = getRecipe();
+        const brewery = BREWERIES[state.brewery];
+        const matchVal = (state.driftSimulated && !state.aiMitigationOn) ? r.driftedMatch : r.mitigatedMatch;
+        const summary = `FermentSense Golden Curve Compliance Certificate\nBrewery: ${brewery.name}\nBatch: ${r.name} (${r.tank} · ${r.lotId})\nGolden Curve Match: ${matchVal.toFixed(1)}%\nAdjunct Compensation: ${r.specs.intake.compensation}\nPredicted Spec: ABV ${r.predictedABV} | FG ${r.predictedFG} | pH ${r.specs.envelope.phRange}`;
+        const ta = document.createElement('textarea');
+        ta.value = summary;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        const copyBtn = document.getElementById('copyCertBtn');
+        copyBtn.textContent = 'Copied to Clipboard';
+        setTimeout(() => { copyBtn.textContent = 'Copy QA Summary'; }, 2000);
+      });
+
+      // Live sync counter
+      let syncSec = 4;
+      setInterval(() => {
+        syncSec = syncSec >= 12 ? 1 : syncSec + 1;
+        const el = document.getElementById('syncSeconds');
+        if (el) el.textContent = syncSec;
+      }, 1000);
+
       updateAll();
-    });
+    }
+
+    window.onload = initApp;
   </script>
 </body>
 </html>
