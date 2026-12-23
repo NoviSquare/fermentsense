@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FermentSense — Digital Twin Control Tower</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatebg: '#0B1120',
+            slatecard: '#111827',
+            slateborder: '#1E293B',
+            goldcurve: '#F59E0B',
+            teallive: '#06B6D4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars for industrial SaaS feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+    }
+    .pulse-dot {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION / CONTROL BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-[#1E293B] bg-white/90 dark:bg-[#0B1120]/95 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Brewery Selector -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2.5">
+          <!-- FermentSense Logo Mark -->
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-teal-500 p-[1.5px] shadow-md shadow-amber-500/10 flex-shrink-0">
+            <div class="w-full h-full rounded-[7px] bg-slate-900 flex items-center justify-center">
+              <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17c3.5 0 5-10 9-10s5.5 10 9 10" />
+                <circle cx="12" cy="7" r="2" fill="#06B6D4" stroke="none" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">FermentSense</span>
+              <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Golden Curve AI</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Digital Twin Control Tower</p>
+          </div>
+        </div>
+
+        <div class="hidden md:block h-7 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+        <!-- Brewery Selector Dropdown -->
+        <div class="relative">
+          <select id="brewerySelect" aria-label="Select Brewery" class="text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#111827] border border-slate-300 dark:border-[#1E293B] rounded-lg px-3 py-1.5 pr-8 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 cursor-pointer">
+            <option value="karakoy">Karaköy Craft Lab — EU Pilot (15-BBL)</option>
+            <option value="anadolu">Anadolu Regional — 45-BBL</option>
+          </select>
+        </div>
+
+        <!-- Live Status Pill -->
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-mono">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+          <span>Digital Twin Active · Synced <span id="syncSeconds">4</span>s ago</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Time Range, Simulate Drift, Fleet Overview, Theme Toggle -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Time-range Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-[#111827] p-0.5 border border-slate-200 dark:border-[#1E293B]" role="group" aria-label="Time Range">
+          <button data-range="24h" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">24h</button>
+          <button data-range="7d" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">7d</button>
+          <button data-range="full" class="range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Full Ferment</button>
+        </div>
+
+        <!-- Simulate Adjunct Drift Button -->
+        <button id="simulateDriftBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border-amber-500/40">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="simulateDriftLabel">Simulate Adjunct Drift</span>
+        </button>
+
+        <!-- Multi-Tank Fleet Overview Toggle -->
+        <button id="fleetToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/35 transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span id="fleetToggleLabel">Multi-Tank Fleet Overview</span>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="themeToggleBtn" aria-label="Toggle Light/Dark Mode" class="p-1.5 rounded-lg bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-[#1E293B] text-slate-600 dark:text-slate-300 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: 3-COLUMN SINGLE-TANK CONTROL TOWER                -->
+    <!-- ========================================================= -->
+    <div id="controlTowerView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT RAIL: RECIPE & LOT SELECTOR (3 cols on lg) -->
+      <aside class="lg:col-span-3 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Recipes &amp; Lots</h2>
+          <span id="breweryVolumeBadge" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">15-BBL · 4 Active</span>
+        </div>
+
+        <!-- Recipe Cards Container -->
+        <div id="recipeList" class="flex flex-col gap-2.5">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <!-- Edge Hardware / Twin Differentiator Mini Card -->
+        <div class="mt-1 rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Twin Engine Mode</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">PROACTIVE</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Pre-brew refractometer &amp; adjunct chemistry profiling feeds the <span class="text-amber-600 dark:text-amber-400 font-medium">Golden Curve</span> kinetic model—preventing off-spec batches before drift occurs.
+          </p>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: GOLDEN CURVE DIGITAL TWIN CHART (6 cols on lg) -->
+      <section class="lg:col-span-6 flex flex-col gap-4">
+        <!-- Top KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Gravity</p>
+            <p id="kpiGravity" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">9.4 °P</p>
+            <p id="kpiSG" class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400">SG 1.038</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Temperature</p>
+            <p id="kpiTemp" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">21.4 °C</p>
+            <p id="kpiTempTarget" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Target 21.0°C</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Inline pH</p>
+            <p id="kpiPH" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">4.32</p>
+            <p class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">In Envelope</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Dissolved O₂</p>
+            <p id="kpiDO" class="text-lg font-mono font-bold text-slate-900 dark:text-white mt-0.5">18 ppb</p>
+            <p id="kpiDOCeiling" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Max 35 ppb</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-xl border border-amber-500/35 bg-amber-500/5 dark:bg-amber-500/10 p-3">
+            <p class="text-[11px] text-amber-700 dark:text-amber-300 font-medium">Golden Match</p>
+            <p id="kpiMatch" class="text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5">94.8%</p>
+            <p id="kpiMatchStatus" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Twin Locked</p>
+          </div>
+        </div>
+
+        <!-- Main Chart Card -->
+        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 sm:p-5 flex flex-col gap-3">
+          <!-- Chart Header & Metric Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 id="chartTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Belgian Tripel — Golden Curve Twin</h1>
+                <span id="chartTankPill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">FV-02 · Lot #BT-112</span>
+              </div>
+              <p id="chartSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Adjunct: Local raw Anatolian blossom honey (Brix/invert sugar &amp; diastatic drift)</p>
+            </div>
+
+            <!-- Metric Selector Tabs -->
+            <div class="inline-flex rounded-lg bg-slate-100 dark:bg-[#0B1120] p-0.5 border border-slate-200 dark:border-[#1E293B]">
+              <button data-metric="gravity" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Gravity (°P)</button>
+              <button data-metric="temp" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Temp (°C)</button>
+              <button data-metric="ph" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">pH</button>
+              <button data-metric="do" class="metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">DO (ppb)</button>
+            </div>
+          </div>
+
+          <!-- Custom Legend -->
+          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400 pt-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-500"></span>
+              <span>Golden Curve (Target Twin)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-0.5 bg-cyan-500 rounded"></span>
+              <span>Actual Tank Telemetry</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="coneLegendSwatch" class="w-3.5 h-3 rounded-sm bg-emerald-500/25 border border-emerald-500/50"></span>
+              <span id="coneLegendLabel">AI-Standardized Prediction Band</span>
+            </div>
+          </div>
+
+          <!-- Chart.js Canvas Container -->
+          <div class="relative w-full h-[300px] sm:h-[330px]">
+            <canvas id="goldenCurveChart"></canvas>
+          </div>
+
+          <!-- Interactive Fermentation Checkpoints Bar -->
+          <div class="pt-2 border-t border-slate-200 dark:border-[#1E293B]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Interactive Lot Checkpoints (Click to Inspect)</span>
+              <span class="text-[11px] font-mono text-slate-400">Refractometer &amp; Kinetic Log</span>
+            </div>
+            <div id="checkpointButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Populated by JS -->
+            </div>
+            <!-- Selected Checkpoint Inline Callout -->
+            <div id="checkpointDetail" class="mt-2.5 rounded-lg bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#1E293B] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPACT LIVE SENSOR TELEMETRY WINDOW (STARTER KIT A) -->
+        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <span id="sensorWindowPulse" class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-100">Live Sensor Telemetry — Starter Kit A</h2>
+              <span id="sensorWindowTank" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">FV-02 · Belgian Tripel</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="sensorHealthBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">9/9 Online</span>
+              <button id="popOutSensorsBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>Pop Out</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Sensor Grid (Populated by JS) -->
+          <div id="compactSensorContent" class="flex flex-col gap-3"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT RAIL: ACTION PREVENTION & STANDARDIZATION SPECS (3 cols on lg) -->
+      <aside class="lg:col-span-3 flex flex-col gap-4">
+
+        <!-- ACTION PREVENTION ENGINE CARD -->
+        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Action Prevention Engine</h2>
+            </div>
+            <span id="batchStatusBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">Standardized · Locked</span>
+          </div>
+
+          <!-- One-Click AI Mitigation Toggle & Spoilage Savings Banner -->
+          <div id="mitigationBox" class="rounded-lg p-3 border transition-all bg-emerald-500/10 border-emerald-500/30">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <p class="text-[11px] font-medium text-slate-600 dark:text-slate-300">Projected Spoilage Risk Avoided</p>
+                <p id="savingsValue" class="text-base font-mono font-bold text-emerald-600 dark:text-emerald-400">$18K–$55K / yr protected</p>
+              </div>
+              <button id="mitigationToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
+                AI Mitigation: ON
+              </button>
+            </div>
+            <p id="mitigationHint" class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+              Predicted trajectory is actively compensated back onto the Golden Curve.
+            </p>
+          </div>
+
+          <!-- Recipe-Specific Alert Cards -->
+          <div id="alertsContainer" class="flex flex-col gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- STANDARDIZATION SPECS CARD (Tabbed) -->
+        <div class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] p-4 flex flex-col gap-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Standardization Specs</h2>
+
+          <!-- Tabs -->
+          <div class="grid grid-cols-3 rounded-lg bg-slate-100 dark:bg-[#0B1120] p-0.5 border border-slate-200 dark:border-[#1E293B]">
+            <button data-spec="intake" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">Adjunct Intake</button>
+            <button data-spec="envelope" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Target Envelope</button>
+            <button data-spec="sensors" class="spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Sensors &amp; Twin</button>
+          </div>
+
+          <!-- Tab Content -->
+          <div id="specContent" class="text-xs space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: MULTI-TANK FLEET OVERVIEW (8 TANKS)               -->
+    <!-- ========================================================= -->
+    <div id="fleetOverviewView" class="hidden flex-col gap-5">
+      <!-- Pitch Proof Comparison Banner -->
+      <div class="rounded-xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-amber-500/5 to-emerald-500/10 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold">Why FermentSense Wins</span>
+            <span id="fleetBreweryName" class="text-xs font-mono text-slate-500 dark:text-slate-400">Karaköy Craft Lab — 8 Active Cellar Tanks</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Chemistry + Adjunct Digital Twin vs. Basic Temp/Gravity Monitors</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl">
+            Legacy telemetry (AccuBrew, PLAATO) only alerts <em>after</em> gravity stalls. FermentSense profiles raw adjunct lots pre-brew and tracks inline pH, DO, and CO₂ kinetics across every tank—locking 94%+ Golden Curve standardization automatically.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 flex-shrink-0">
+          <div class="text-right">
+            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Fleet Golden Match</p>
+            <p class="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">95.4%</p>
+          </div>
+          <button id="backToControlBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity cursor-pointer">
+            ← Back to Tank Twin
+          </button>
+        </div>
+      </div>
+
+      <!-- 8-Tank Grid -->
+      <div id="fleetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- POP-OUT FLOATING MODAL FOR LIVE SENSOR TELEMETRY -->
+  <div id="sensorModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] shadow-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot"></span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Live Sensor Telemetry — Starter Kit A (Expanded)</h3>
+            <p id="modalSensorSubtitle" class="text-xs font-mono text-slate-500 dark:text-slate-400">FV-02 · Belgian Tripel · Lot #BT-112</p>
+          </div>
+        </div>
+        <button id="closeSensorModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
+          Close ✕
+        </button>
+      </div>
+      <div id="modalSensorContent" class="flex flex-col gap-4"></div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. MOCK TELEMETRY DATA (4 CORE RECIPES + 4 ADDITIONAL FLEET TANKS)
+    // =========================================================================
+    const BREWERIES = {
+      karakoy: {
+        name: 'Karaköy Craft Lab — EU Pilot',
+        volume: '15-BBL',
+        savingsRange: '$18K–$32K / yr protected',
+        perBatchRisk: '$4,800 batch value protected'
+      },
+      anadolu: {
+        name: 'Anadolu Regional — 45-BBL',
+        volume: '45-BBL',
+        savingsRange: '$55K–$140K / yr protected',
+        perBatchRisk: '$16,500 batch value protected'
+      }
+    };
+
+    const RECIPES = [
+      {
+        id: 'tripel',
+        name: 'Belgian Tripel',
+        lotId: 'Lot #BT-112',
+        tank: 'FV-02',
+        day: 4,
+        totalDays: 14,
+        currentHour: 96,
+        adjunctShort: 'Local raw Anatolian blossom honey',
+        adjunctFull: 'Local raw Anatolian blossom honey (Brix/invert sugar & diastatic drift)',
+        predictedABV: '8.9%',
+        predictedFG: '1.010',
+        baseMatch: 94.8,
+        driftedMatch: 81.2,
+        mitigatedMatch: 97.6,
+        kpis: {
+          gravityP: 9.4,
+          sg: '1.038',
+          temp: 21.4,
+          tempTarget: '21.0°C',
+          ph: 4.32,
+          doPpb: 18,
+          doMax: '35 ppb'
+        },
+        hours: [0, 12, 24, 36, 48, 54, 60, 72, 84, 96, 120, 144, 168, 216, 264, 336],
+        currentIdx: 9, // Hour 96
+        series: {
+          gravity: {
+            unit: '°P',
+            golden: [19.8, 19.6, 18.8, 17.1, 15.0, 14.0, 13.1, 11.4, 10.2, 9.2, 6.8, 5.1, 3.9, 3.0, 2.7, 2.6],
+            actual: [19.8, 19.6, 18.9, 17.3, 15.2, 14.3, 13.4, 11.7, 10.5, 9.4, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 9.4, 8.6, 7.9, 7.4, 6.9, 6.6, 6.5],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 9.4, 7.6, 6.4, 5.5, 4.9, 4.6, 4.5],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 9.4, 7.1, 5.4, 4.2, 3.3, 3.0, 2.9],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 9.4, 6.5, 4.8, 3.6, 2.8, 2.5, 2.4]
+          },
+          temp: {
+            unit: '°C',
+            golden: [18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.2, 21.5, 21.8, 22.0, 22.5, 23.0, 23.0, 18.0, 4.0, 1.5],
+            actual: [18.5, 19.1, 19.6, 20.2, 20.7, 21.1, 21.4, 21.6, 21.5, 21.4, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 21.4, 20.8, 20.4, 20.1, 19.5, 6.0, 2.5],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 21.4, 19.6, 19.1, 18.8, 17.5, 4.0, 1.5],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 21.4, 22.8, 23.2, 23.2, 18.4, 4.2, 1.8],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 21.4, 22.2, 22.7, 22.7, 17.6, 3.8, 1.2]
+          },
+          ph: {
+            unit: 'pH',
+            golden: [5.25, 5.15, 4.92, 4.70, 4.55, 4.48, 4.44, 4.38, 4.34, 4.30, 4.26, 4.24, 4.22, 4.21, 4.20, 4.20],
+            actual: [5.25, 5.16, 4.94, 4.72, 4.58, 4.50, 4.46, 4.40, 4.35, 4.32, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 4.32, 4.35, 4.38, 4.40, 4.42, 4.42, 4.42],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 4.32, 4.29, 4.30, 4.31, 4.31, 4.31, 4.31],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 4.32, 4.28, 4.26, 4.25, 4.24, 4.23, 4.23],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 4.32, 4.24, 4.22, 4.20, 4.19, 4.18, 4.18]
+          },
+          do: {
+            unit: 'ppb',
+            golden: [8500, 1200, 45, 22, 18, 28, 20, 16, 15, 14, 12, 12, 11, 10, 10, 10],
+            actual: [8400, 1350, 52, 24, 19, 34, 23, 19, 18, 18, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 18, 48, 52, 55, 58, 60, 62],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 18, 30, 34, 36, 38, 40, 40],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 18, 16, 15, 14, 13, 12, 12],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 18, 11, 10, 10, 9, 9, 9]
+          }
+        },
+        checkpoints: [
+          { hour: 'Hr 0', title: 'Intake Refractometer', brix: '81.4 °Bx', fan: '188 mg/L', viability: '97.2%', note: 'Anatolian honey lot #BT-112 measured +4.2% higher invert sugar & lower moisture than baseline.' },
+          { hour: 'Hr 24', title: 'Lag Phase Exit', brix: '18.9 °P', fan: '164 mg/L', viability: '96.5%', note: 'Clean Belgian Abbey yeast takeoff; ester synthesis aligned within 0.2°C of Golden Curve.' },
+          { hour: 'Hr 54', title: 'Adjunct Kinetic Step', brix: '14.3 °P', fan: '112 mg/L', viability: '94.1%', note: 'Honey dosing complete. AI flagged osmotic stress risk & triggered +180g nutrient +0.6°C step.' },
+          { hour: 'Hr 96', title: 'Diacetyl Rest Prep', brix: '9.4 °P', fan: '74 mg/L', viability: '91.8%', note: 'Attenuation velocity steady at 1.9 °P/day. Recommended 14h extended warm rest before crash.' }
+        ],
+        alerts: [
+          {
+            type: 'prevented',
+            title: 'Stuck Fermentation Risk Prevented',
+            cause: 'Anatolian blossom honey invert sugar variance (+4.2% Brix) elevated osmotic pressure.',
+            action: 'Applied +180g yeast nutrient & +0.6°C step at Hour 54.'
+          },
+          {
+            type: 'prevented',
+            title: 'Diacetyl / Off-Flavor Carryover',
+            cause: 'High-gravity adjunct ester load slows VDK reabsorption.',
+            action: 'Extend diacetyl rest by 14h at 23.0°C before cold crash.'
+          },
+          {
+            type: 'warning',
+            title: 'Dissolved O₂ Ingress Watch',
+            cause: 'Brief 34 ppb DO spike logged during Hour 54 honey dosing port cycle.',
+            action: 'CO₂ purge cycle verified; DO stabilized back to 18 ppb.'
+          }
+        ],
+        specs: {
+          intake: {
+            lotId: 'BT-112 (Anatolian Blossom Honey)',
+            variance: '+4.2% Brix / -1.8% Moisture',
+            brix: '81.4 °Bx (Refractometer)',
+            compensation: '+180g YAN · +0.6°C Step',
+            note: 'Pre-brew lot scan detected elevated fructose/glucose ratio; Golden Curve auto-adjusted attenuation slope.'
+          },
+          envelope: {
+            phRange: '4.18 – 4.38 pH',
+            doCeiling: '35 ppb max (post-lag)',
+            attenuation: '84.5% – 87.0% apparent',
+            lagPhase: '11.5 hrs (Target 12h)',
+            peakRate: '2.1 °P / day',
+            terminalG: '2.6 °P (SG 1.010)'
+          }
+        },
+        sensors: {
+          tiltAuxTemp: '21.3 °C',
+          co2FlowNormal: '4.8 SLM',
+          co2MassNormal: '528 g/hr',
+          co2FlowDrift: '1.9 SLM',
+          co2MassDrift: '209 g/hr',
+          easyDensDelta: '±0.04 °P',
+          refractometerVal: '81.4 °Bx',
+          refractometerNote: '+4.2% vs baseline',
+          intakePhVal: '5.25 pH',
+          intakePhNote: 'Honey/Wort mix'
+        }
+      },
+      {
+        id: 'ipa',
+        name: 'West Coast IPA',
+        lotId: 'Lot #WC-409',
+        tank: 'FV-01',
+        day: 6,
+        totalDays: 12,
+        currentHour: 144,
+        adjunctShort: 'Variable Cascade/Citra hop oil',
+        adjunctFull: 'Variable Cascade/Citra hop oil + high-alpha lot variance (hop creep watch)',
+        predictedABV: '6.8%',
+        predictedFG: '1.011',
+        baseMatch: 96.2,
+        driftedMatch: 83.5,
+        mitigatedMatch: 98.1,
+        kpis: {
+          gravityP: 3.8,
+          sg: '1.015',
+          temp: 19.6,
+          tempTarget: '19.5°C',
+          ph: 4.46,
+          doPpb: 24,
+          doMax: '30 ppb'
+        },
+        hours: [0, 12, 24, 36, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288],
+        currentIdx: 8, // Hour 144
+        series: {
+          gravity: {
+            unit: '°P',
+            golden: [15.6, 15.4, 14.2, 12.1, 9.8, 6.5, 4.7, 4.0, 3.7, 3.2, 2.9, 2.8, 2.8, 2.8, 2.8],
+            actual: [15.6, 15.4, 14.3, 12.3, 10.0, 6.7, 4.9, 4.1, 3.8, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, 3.8, 3.0, 2.1, 1.7, 1.5, 1.4, 1.4],
+            driftLow:  [null, null, null, null, null, null, null, null, 3.8, 2.4, 1.6, 1.2, 1.0, 0.9, 0.9],
+            mitHigh:   [null, null, null, null, null, null, null, null, 3.8, 3.4, 3.1, 3.0, 3.0, 3.0, 3.0],
+            mitLow:    [null, null, null, null, null, null, null, null, 3.8, 3.0, 2.7, 2.6, 2.6, 2.6, 2.6]
+          },
+          temp: {
+            unit: '°C',
+            golden: [18.0, 18.5, 19.0, 19.5, 19.5, 19.5, 20.0, 20.0, 19.5, 15.0, 14.0, 10.0, 2.0, 1.0, 1.0],
+            actual: [18.0, 18.6, 19.1, 19.6, 19.6, 19.7, 20.1, 20.0, 19.6, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, 19.6, 19.8, 20.0, 19.5, 4.0, 2.0, 1.5],
+            driftLow:  [null, null, null, null, null, null, null, null, 19.6, 18.5, 18.0, 16.0, 2.5, 1.0, 1.0],
+            mitHigh:   [null, null, null, null, null, null, null, null, 19.6, 15.4, 14.4, 10.5, 2.4, 1.3, 1.3],
+            mitLow:    [null, null, null, null, null, null, null, null, 19.6, 14.6, 13.6, 9.5, 1.8, 0.8, 0.8]
+          },
+          ph: {
+            unit: 'pH',
+            golden: [5.20, 5.08, 4.82, 4.58, 4.44, 4.35, 4.34, 4.42, 4.45, 4.46, 4.46, 4.45, 4.45, 4.45, 4.45],
+            actual: [5.20, 5.09, 4.84, 4.60, 4.46, 4.37, 4.36, 4.44, 4.46, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, 4.46, 4.58, 4.64, 4.66, 4.68, 4.68, 4.68],
+            driftLow:  [null, null, null, null, null, null, null, null, 4.46, 4.50, 4.54, 4.56, 4.56, 4.56, 4.56],
+            mitHigh:   [null, null, null, null, null, null, null, null, 4.46, 4.48, 4.48, 4.48, 4.47, 4.47, 4.47],
+            mitLow:    [null, null, null, null, null, null, null, null, 4.46, 4.43, 4.43, 4.42, 4.42, 4.42, 4.42]
+          },
+          do: {
+            unit: 'ppb',
+            golden: [8200, 900, 30, 18, 15, 14, 14, 26, 22, 18, 16, 15, 14, 14, 14],
+            actual: [8150, 960, 34, 20, 16, 15, 15, 31, 24, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, 24, 65, 72, 75, 78, 80, 80],
+            driftLow:  [null, null, null, null, null, null, null, null, 24, 42, 48, 50, 52, 52, 52],
+            mitHigh:   [null, null, null, null, null, null, null, null, 24, 20, 18, 17, 16, 16, 16],
+            mitLow:    [null, null, null, null, null, null, null, null, 24, 15, 13, 12, 12, 12, 12]
+          }
+        },
+        checkpoints: [
+          { hour: 'Hr 0', title: 'Hop Lot Oil Scan', brix: '15.6 °P', fan: '215 mg/L', viability: '98.0%', note: 'Citra lot #WC-409 measured +14% total hop oil & elevated amyloglucosidase activity.' },
+          { hour: 'Hr 48', title: 'Peak Krausen', brix: '10.0 °P', fan: '132 mg/L', viability: '96.8%', note: 'US-05 kinetic curve tracking within 0.2°P of Golden Curve target.' },
+          { hour: 'Hr 120', title: 'Dry-Hop Charge #1', brix: '4.1 °P', fan: '68 mg/L', viability: '93.0%', note: 'Closed-loop CO₂ hop cannon purge kept DO ingress under 31 ppb ceiling.' },
+          { hour: 'Hr 144', title: 'Hop Creep Guard', brix: '3.8 °P', fan: '62 mg/L', viability: '91.4%', note: 'Soft crash to 14°C scheduled at Hr 168 to prevent secondary diacetyl from hop creep.' }
+        ],
+        alerts: [
+          {
+            type: 'prevented',
+            title: 'Hop Creep Over-Attenuation Prevented',
+            cause: 'High-oil Citra lot #WC-409 enzymatic dextrin breakdown detected.',
+            action: 'Scheduled 14°C soft crash + yeast dump at Hour 168.'
+          },
+          {
+            type: 'warning',
+            title: 'Dry-Hop DO Ingress Spike Watch',
+            cause: 'Hop dosing port pressure differential raised DO briefly to 31 ppb.',
+            action: 'Auto-triggered 15-min CO₂ headspace sweep; DO back to 24 ppb.'
+          }
+        ],
+        specs: {
+          intake: {
+            lotId: 'WC-409 (Cascade / Citra T-90)',
+            variance: '+14.0% Total Oil / +1.1% Alpha',
+            brix: '15.6 °P (Knockout)',
+            compensation: '14°C Soft Crash · -8% Dry-Hop Time',
+            note: 'Lot profiling flagged elevated enzymatic hop creep potential; Golden Curve tightened cold-side rest.'
+          },
+          envelope: {
+            phRange: '4.30 – 4.50 pH',
+            doCeiling: '30 ppb max (hop oxidation)',
+            attenuation: '81.0% – 83.0% apparent',
+            lagPhase: '9.5 hrs (Target 10h)',
+            peakRate: '2.4 °P / day',
+            terminalG: '2.8 °P (SG 1.011)'
+          }
+        },
+        sensors: {
+          tiltAuxTemp: '19.5 °C',
+          co2FlowNormal: '2.6 SLM',
+          co2MassNormal: '286 g/hr',
+          co2FlowDrift: '3.9 SLM',
+          co2MassDrift: '429 g/hr',
+          easyDensDelta: '±0.03 °P',
+          refractometerVal: '15.6 °P',
+          refractometerNote: '+14% hop oil lot',
+          intakePhVal: '5.20 pH',
+          intakePhNote: 'Knockout wort'
+        }
+      },
+      {
+        id: 'stout',
+        name: 'Imperial Stout',
+        lotId: 'Lot #IS-088',
+        tank: 'FV-04',
+        day: 9,
+        totalDays: 21,
+        currentHour: 216,
+        adjunctShort: 'Roasted cacao nibs & oak staves',
+        adjunctFull: 'Roasted cacao nibs & oak stave tannin variance (slow terminal attenuation)',
+        predictedABV: '10.4%',
+        predictedFG: '1.024',
+        baseMatch: 93.4,
+        driftedMatch: 79.8,
+        mitigatedMatch: 96.9,
+        kpis: {
+          gravityP: 7.2,
+          sg: '1.029',
+          temp: 20.8,
+          tempTarget: '21.0°C',
+          ph: 4.38,
+          doPpb: 15,
+          doMax: '40 ppb'
+        },
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 264, 312, 360, 432, 504],
+        currentIdx: 9, // Hour 216
+        series: {
+          gravity: {
+            unit: '°P',
+            golden: [24.5, 23.6, 20.8, 17.4, 14.5, 12.1, 10.3, 8.9, 7.8, 7.0, 6.4, 6.2, 6.1, 6.0, 6.0],
+            actual: [24.5, 23.7, 21.0, 17.7, 14.8, 12.4, 10.6, 9.2, 8.1, 7.2, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 7.2, 7.1, 7.0, 7.0, 6.9, 6.9],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 7.2, 6.7, 6.6, 6.5, 6.5, 6.5],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 7.2, 6.6, 6.4, 6.3, 6.2, 6.2],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 7.2, 6.2, 6.0, 5.9, 5.8, 5.8]
+          },
+          temp: {
+            unit: '°C',
+            golden: [19.0, 19.5, 20.0, 20.5, 21.0, 21.0, 21.0, 21.0, 21.0, 21.0, 21.5, 21.5, 18.0, 12.0, 4.0],
+            actual: [19.0, 19.6, 20.1, 20.6, 21.1, 21.0, 20.9, 20.9, 20.8, 20.8, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 20.8, 20.2, 19.8, 19.5, 14.0, 5.0],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 20.8, 19.4, 19.0, 18.5, 11.5, 3.5],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 20.8, 21.8, 21.8, 18.5, 12.5, 4.5],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 20.8, 21.2, 21.2, 17.6, 11.5, 3.5]
+          },
+          ph: {
+            unit: 'pH',
+            golden: [5.35, 5.10, 4.78, 4.58, 4.48, 4.42, 4.40, 4.38, 4.37, 4.36, 4.35, 4.34, 4.34, 4.34, 4.34],
+            actual: [5.35, 5.12, 4.80, 4.60, 4.50, 4.44, 4.41, 4.39, 4.38, 4.38, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 4.38, 4.41, 4.44, 4.45, 4.46, 4.46],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 4.38, 4.36, 4.37, 4.38, 4.38, 4.38],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 4.38, 4.37, 4.36, 4.36, 4.35, 4.35],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 4.38, 4.33, 4.32, 4.32, 4.32, 4.32]
+          },
+          do: {
+            unit: 'ppb',
+            golden: [10500, 950, 35, 20, 18, 16, 15, 15, 14, 14, 14, 13, 12, 12, 12],
+            actual: [10400, 1020, 38, 22, 19, 17, 16, 16, 15, 15, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, null, null, null, null, 15, 42, 45, 48, 50, 50],
+            driftLow:  [null, null, null, null, null, null, null, null, null, 15, 28, 30, 32, 34, 34],
+            mitHigh:   [null, null, null, null, null, null, null, null, null, 15, 16, 15, 14, 14, 14],
+            mitLow:    [null, null, null, null, null, null, null, null, null, 15, 12, 11, 10, 10, 10]
+          }
+        },
+        checkpoints: [
+          { hour: 'Hr 0', title: 'High-Gravity Wort + O₂', brix: '24.5 °P', fan: '260 mg/L', viability: '97.8%', note: 'Pure O₂ oxygenation verified at 10.4 ppm; cacao nib lot #IS-088 polyphenol index +9.1%.' },
+          { hour: 'Hr 72', title: 'Mid-Ferment Kinetics', brix: '17.7 °P', fan: '148 mg/L', viability: '95.2%', note: 'Robust ethanol tolerance; CO₂ mass flow tracking at 96.4% Golden Curve match.' },
+          { hour: 'Hr 168', title: 'Cacao & Oak Infusion', brix: '9.2 °P', fan: '82 mg/L', viability: '89.5%', note: 'AI shortened oak stave contact by 36h to prevent astringent tannin overshoot.' },
+          { hour: 'Hr 216', title: 'Terminal Push', brix: '7.2 °P', fan: '64 mg/L', viability: '86.4%', note: 'Gentle CO₂ rousing + 0.5°C bump keeps terminal gravity on track for 6.0 °P.' }
+        ],
+        alerts: [
+          {
+            type: 'prevented',
+            title: 'Astringent Tannin Overshoot Prevented',
+            cause: 'Roasted cacao nib & oak stave lot #IS-088 measured +9.1% extractable polyphenols.',
+            action: 'Shortened oak infusion window by 36h; balanced mouthfeel locked.'
+          },
+          {
+            type: 'prevented',
+            title: 'Early Flocculation / Stall Guard',
+            cause: 'High ethanol (9.8%+) slows terminal attenuation below 8.0 °P.',
+            action: 'Scheduled 2-min CO₂ rousing + 21.5°C warm hold.'
+          }
+        ],
+        specs: {
+          intake: {
+            lotId: 'IS-088 (Roasted Cacao + French Oak)',
+            variance: '+9.1% Polyphenols / -2.4% Fat',
+            brix: '24.5 °P (Original Gravity)',
+            compensation: '-36h Oak Contact · CO₂ Rouse',
+            note: 'Adjunct profile prevented harsh roast/tannin clash while maintaining 10.4% ABV target.'
+          },
+          envelope: {
+            phRange: '4.28 – 4.46 pH',
+            doCeiling: '40 ppb max (aging stability)',
+            attenuation: '74.0% – 76.5% apparent',
+            lagPhase: '13.0 hrs (Target 14h)',
+            peakRate: '2.9 °P / day',
+            terminalG: '6.0 °P (SG 1.024)'
+          }
+        },
+        sensors: {
+          tiltAuxTemp: '20.7 °C',
+          co2FlowNormal: '3.1 SLM',
+          co2MassNormal: '341 g/hr',
+          co2FlowDrift: '0.8 SLM',
+          co2MassDrift: '88 g/hr',
+          easyDensDelta: '±0.05 °P',
+          refractometerVal: '24.5 °P',
+          refractometerNote: '+9.1% polyphenols',
+          intakePhVal: '5.35 pH',
+          intakePhNote: 'High-gravity mash'
+        }
+      },
+      {
+        id: 'pilsner',
+        name: 'German Pilsner',
+        lotId: 'Lot #GP-304',
+        tank: 'FV-03',
+        day: 5,
+        totalDays: 28,
+        currentHour: 120,
+        adjunctShort: 'Soft water mineral + pH sensitivity',
+        adjunctFull: 'Soft water mineral profile + mash/knockout pH sensitivity & sulfur clean-up',
+        predictedABV: '4.9%',
+        predictedFG: '1.008',
+        baseMatch: 97.1,
+        driftedMatch: 84.0,
+        mitigatedMatch: 98.4,
+        kpis: {
+          gravityP: 6.1,
+          sg: '1.024',
+          temp: 10.2,
+          tempTarget: '10.0°C',
+          ph: 4.35,
+          doPpb: 12,
+          doMax: '25 ppb'
+        },
+        hours: [0, 24, 48, 72, 96, 120, 144, 168, 192, 240, 336, 480, 672],
+        currentIdx: 5, // Hour 120
+        series: {
+          gravity: {
+            unit: '°P',
+            golden: [11.8, 11.4, 10.2, 8.7, 7.3, 6.0, 4.9, 3.9, 3.1, 2.3, 2.1, 2.0, 2.0],
+            actual: [11.8, 11.4, 10.3, 8.8, 7.4, 6.1, null, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, 6.1, 5.6, 5.0, 4.4, 3.6, 3.2, 3.0, 3.0],
+            driftLow:  [null, null, null, null, null, 6.1, 5.1, 4.4, 3.7, 2.9, 2.6, 2.4, 2.4],
+            mitHigh:   [null, null, null, null, null, 6.1, 5.1, 4.1, 3.3, 2.5, 2.3, 2.2, 2.2],
+            mitLow:    [null, null, null, null, null, 6.1, 4.7, 3.7, 2.9, 2.1, 1.9, 1.8, 1.8]
+          },
+          temp: {
+            unit: '°C',
+            golden: [9.5, 10.0, 10.0, 10.0, 10.0, 10.0, 10.5, 12.5, 15.0, 15.0, 4.0, 1.0, 0.5],
+            actual: [9.5, 10.0, 10.1, 10.1, 10.2, 10.2, null, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, 10.2, 10.2, 10.2, 10.5, 11.0, 5.0, 2.0, 1.5],
+            driftLow:  [null, null, null, null, null, 10.2, 9.6, 9.6, 9.8, 10.0, 3.5, 1.0, 0.5],
+            mitHigh:   [null, null, null, null, null, 10.2, 10.8, 12.8, 15.3, 15.3, 4.3, 1.3, 0.8],
+            mitLow:    [null, null, null, null, null, 10.2, 10.2, 12.2, 14.7, 14.7, 3.7, 0.8, 0.3]
+          },
+          ph: {
+            unit: 'pH',
+            golden: [5.15, 5.02, 4.82, 4.62, 4.46, 4.34, 4.26, 4.22, 4.20, 4.19, 4.18, 4.18, 4.18],
+            actual: [5.15, 5.03, 4.83, 4.64, 4.48, 4.35, null, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, 4.35, 4.42, 4.45, 4.46, 4.48, 4.48, 4.48, 4.48],
+            driftLow:  [null, null, null, null, null, 4.35, 4.32, 4.33, 4.34, 4.34, 4.34, 4.34, 4.34],
+            mitHigh:   [null, null, null, null, null, 4.35, 4.28, 4.24, 4.22, 4.21, 4.20, 4.20, 4.20],
+            mitLow:    [null, null, null, null, null, 4.35, 4.24, 4.20, 4.18, 4.17, 4.16, 4.16, 4.16]
+          },
+          do: {
+            unit: 'ppb',
+            golden: [9200, 1400, 40, 18, 14, 12, 11, 10, 10, 10, 10, 9, 9],
+            actual: [9150, 1480, 44, 19, 14, 12, null, null, null, null, null, null, null],
+            driftHigh: [null, null, null, null, null, 12, 28, 32, 34, 36, 38, 38, 38],
+            driftLow:  [null, null, null, null, null, 12, 18, 22, 24, 26, 28, 28, 28],
+            mitHigh:   [null, null, null, null, null, 12, 13, 12, 12, 11, 11, 10, 10],
+            mitLow:    [null, null, null, null, null, 12, 9, 9, 9, 8, 8, 8, 8]
+          }
+        },
+        checkpoints: [
+          { hour: 'Hr 0', title: 'Water & Mash pH Check', brix: '11.8 °P', fan: '175 mg/L', viability: '98.4%', note: 'Ultra-soft water lot #GP-304 low buffering capacity; lactic acid dosing trimmed by 12%.' },
+          { hour: 'Hr 48', title: 'Cold Lager Takeoff', brix: '10.3 °P', fan: '154 mg/L', viability: '97.9%', note: 'W-34/70 pitch steady at 10.0°C; zero premature ester spikes.' },
+          { hour: 'Hr 120', title: '50% Attenuation Mark', brix: '6.1 °P', fan: '96 mg/L', viability: '95.6%', note: 'Approaching spunding & diacetyl free-rise trigger at 4.5 °P.' },
+          { hour: 'Hr 192', title: 'Sulfur & VDK Clean-Up', brix: '3.1 °P', fan: '58 mg/L', viability: '92.0%', note: 'Controlled 15°C rest purges H₂S and locks crisp noble hop finish.' }
+        ],
+        alerts: [
+          {
+            type: 'prevented',
+            title: 'Knockout pH Drift Prevented',
+            cause: 'Soft water bicarbonate drop (-18 ppm) threatened over-acidification.',
+            action: 'Auto-trimmed pre-boil acid addition; inline pH locked at 4.35.'
+          },
+          {
+            type: 'prevented',
+            title: 'Sulfur / Diacetyl Retention Guard',
+            cause: 'Low-temp lager kinetics require precise free-rise timing.',
+            action: 'Scheduled 15.0°C diacetyl rest at 4.5 °P before lagering.'
+          }
+        ],
+        specs: {
+          intake: {
+            lotId: 'GP-304 (Soft RO + Pilsner Malt)',
+            variance: '-18 ppm HCO₃⁻ / -0.14 pH',
+            brix: '11.8 °P (Original Gravity)',
+            compensation: '-12% Acid · 15°C Free-Rise',
+            note: 'Water mineral profiling prevented crispness loss and protected lager yeast vitality.'
+          },
+          envelope: {
+            phRange: '4.15 – 4.36 pH',
+            doCeiling: '25 ppb max (lager shelf life)',
+            attenuation: '82.0% – 84.0% apparent',
+            lagPhase: '18.0 hrs (Target 18h)',
+            peakRate: '1.4 °P / day',
+            terminalG: '2.0 °P (SG 1.008)'
+          }
+        },
+        sensors: {
+          tiltAuxTemp: '10.1 °C',
+          co2FlowNormal: '2.2 SLM',
+          co2MassNormal: '242 g/hr',
+          co2FlowDrift: '0.9 SLM',
+          co2MassDrift: '99 g/hr',
+          easyDensDelta: '±0.02 °P',
+          refractometerVal: '11.8 °P',
+          refractometerNote: 'RO soft water lot',
+          intakePhVal: '5.15 pH',
+          intakePhNote: '-18 ppm HCO₃⁻'
+        }
+      }
+    ];
+
+    // Additional 4 tanks for the 8-Tank Fleet Overview
+    const EXTRA_FLEET_TANKS = [
+      { tank: 'FV-05', name: 'Hazy Pale Ale', lotId: 'Lot #HP-219', day: 8, totalDays: 14, plato: '3.4 °P', temp: '18.2 °C', match: 96.4, status: 'Standardized', mitigation: 'Dry-hop DO purge active', linkRecipeId: 'ipa' },
+      { tank: 'FV-06', name: 'Saison Farmhouse', lotId: 'Lot #SF-104', day: 5, totalDays: 12, plato: '5.1 °P', temp: '24.1 °C', match: 95.8, status: 'Standardized', mitigation: 'Free-rise temp step locked', linkRecipeId: 'tripel' },
+      { tank: 'FV-07', name: 'Vienna Lager', lotId: 'Lot #VL-318', day: 14, totalDays: 28, plato: '2.5 °P', temp: '2.1 °C', match: 97.9, status: 'Standardized', mitigation: 'Lagering cold-crash steady', linkRecipeId: 'pilsner' },
+      { tank: 'FV-08', name: 'Baltic Porter', lotId: 'Lot #BP-077', day: 11, totalDays: 24, plato: '5.8 °P', temp: '11.4 °C', match: 94.9, status: 'Standardized', mitigation: 'Roast malt pH buffer verified', linkRecipeId: 'stout' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      brewery: 'karakoy',
+      selectedRecipeId: 'tripel',
+      metric: 'gravity', // 'gravity' | 'temp' | 'ph' | 'do'
+      timeRange: 'full', // '24h' | '7d' | 'full'
+      driftSimulated: false,
+      aiMitigationOn: true,
+      selectedCheckpointIdx: 2, // Default to Hour 54 / key step
+      selectedSpecTab: 'intake', // 'intake' | 'envelope' | 'sensors'
+      fleetViewOpen: false
+    };
+
+    let chartInstance = null;
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+    function getRecipe() {
+      return RECIPES.find(r => r.id === state.selectedRecipeId) || RECIPES[0];
+    }
+
+    function getIsDark() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderRecipeList() {
+      const container = document.getElementById('recipeList');
+      const brewery = BREWERIES[state.brewery];
+      document.getElementById('breweryVolumeBadge').textContent = `${brewery.volume} · 4 Active`;
+
+      container.innerHTML = RECIPES.map(r => {
+        const isSelected = r.id === state.selectedRecipeId;
+        const isDrifted = isSelected && state.driftSimulated && !state.aiMitigationOn;
+        const matchVal = isSelected
+          ? (state.driftSimulated && !state.aiMitigationOn ? r.driftedMatch : (state.aiMitigationOn ? r.mitigatedMatch : r.baseMatch))
+          : r.baseMatch;
+
+        let badgeClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+        let badgeText = 'Standardized';
+        if (isDrifted) {
+          badgeClass = 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/35';
+          badgeText = 'Drift Watch';
+        } else if (isSelected && state.driftSimulated && state.aiMitigationOn) {
+          badgeClass = 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/35';
+          badgeText = 'Action Prevented';
+        }
+
+        const borderClass = isSelected
+          ? 'border-cyan-500 dark:border-cyan-400 ring-1 ring-cyan-500/30 bg-white dark:bg-[#141E33]'
+          : 'border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] hover:border-slate-300 dark:hover:border-slate-700';
+
+        return `
+          <button onclick="selectRecipe('${r.id}')" class="w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer ${borderClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${r.tank}</span>
+                  <span class="font-semibold text-sm text-slate-900 dark:text-white">${r.name}</span>
+                </div>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${r.lotId} · Day ${r.day}/${r.totalDays}</p>
+              </div>
+              <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${badgeClass}">${badgeText}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-1">${r.adjunctShort}</p>
+            <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-500 dark:text-slate-400">ABV <strong class="text-slate-800 dark:text-slate-200">${r.predictedABV}</strong> · FG <strong class="text-slate-800 dark:text-slate-200">${r.predictedFG}</strong></span>
+              <span class="font-bold ${isDrifted ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}">${matchVal.toFixed(1)}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const r = getRecipe();
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+      const matchVal = isDrifted ? r.driftedMatch : (state.aiMitigationOn ? r.mitigatedMatch : r.baseMatch);
+
+      document.getElementById('kpiGravity').textContent = `${r.kpis.gravityP.toFixed(1)} °P`;
+      document.getElementById('kpiSG').textContent = `SG ${r.kpis.sg}`;
+      document.getElementById('kpiTemp').textContent = `${(isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp).toFixed(1)} °C`;
+      document.getElementById('kpiTempTarget').textContent = `Target ${r.kpis.tempTarget}`;
+      document.getElementById('kpiPH').textContent = (isDrifted ? r.kpis.ph + 0.09 : r.kpis.ph).toFixed(2);
+      document.getElementById('kpiDO').textContent = `${isDrifted ? r.kpis.doPpb + 19 : r.kpis.doPpb} ppb`;
+      document.getElementById('kpiDOCeiling').textContent = `Max ${r.kpis.doMax}`;
+
+      const kpiMatchEl = document.getElementById('kpiMatch');
+      const kpiStatusEl = document.getElementById('kpiMatchStatus');
+      kpiMatchEl.textContent = `${matchVal.toFixed(1)}%`;
+      if (isDrifted) {
+        kpiMatchEl.className = 'text-lg font-mono font-bold text-red-500 mt-0.5';
+        kpiStatusEl.textContent = 'Drift Alert!';
+        kpiStatusEl.className = 'text-[11px] font-mono text-red-500 font-semibold';
+      } else {
+        kpiMatchEl.className = 'text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5';
+        kpiStatusEl.textContent = state.aiMitigationOn ? 'Twin Locked' : 'Monitoring';
+        kpiStatusEl.className = 'text-[11px] font-mono text-emerald-600 dark:text-emerald-400';
+      }
+
+      document.getElementById('chartTitle').textContent = `${r.name} — Golden Curve Twin`;
+      document.getElementById('chartTankPill').textContent = `${r.tank} · ${r.lotId}`;
+      document.getElementById('chartSubtitle').textContent = `Adjunct: ${r.adjunctFull}`;
+    }
+
+    function renderCheckpoints() {
+      const r = getRecipe();
+      const btnsEl = document.getElementById('checkpointButtons');
+      const detailEl = document.getElementById('checkpointDetail');
+
+      if (state.selectedCheckpointIdx >= r.checkpoints.length) {
+        state.selectedCheckpointIdx = 0;
+      }
+
+      btnsEl.innerHTML = r.checkpoints.map((cp, idx) => {
+        const active = idx === state.selectedCheckpointIdx;
+        const cls = active
+          ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+          : 'border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700';
+        return `
+          <button onclick="selectCheckpoint(${idx})" class="rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer ${cls}">
+            <div class="font-mono text-[10px] font-bold uppercase">${cp.hour}</div>
+            <div class="text-xs font-semibold truncate mt-0.5">${cp.title}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCp = r.checkpoints[state.selectedCheckpointIdx];
+      detailEl.innerHTML = `
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400">${activeCp.hour} · ${activeCp.title}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${activeCp.note}</p>
+        </div>
+        <div class="flex items-center gap-3 flex-shrink-0 font-mono text-[11px] bg-white dark:bg-[#111827] px-3 py-2 rounded-lg border border-slate-200 dark:border-[#1E293B]">
+          <div><span class="text-slate-400 block text-[10px]">Intake</span><strong class="text-slate-900 dark:text-white">${activeCp.brix}</strong></div>
+          <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+          <div><span class="text-slate-400 block text-[10px]">FAN</span><strong class="text-cyan-600 dark:text-cyan-400">${activeCp.fan}</strong></div>
+          <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+          <div><span class="text-slate-400 block text-[10px]">Viability</span><strong class="text-emerald-600 dark:text-emerald-400">${activeCp.viability}</strong></div>
+        </div>
+      `;
+    }
+
+    function renderActionPrevention() {
+      const r = getRecipe();
+      const brewery = BREWERIES[state.brewery];
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+
+      const statusBadge = document.getElementById('batchStatusBadge');
+      const mitigationBox = document.getElementById('mitigationBox');
+      const mitigationBtn = document.getElementById('mitigationToggleBtn');
+      const savingsValue = document.getElementById('savingsValue');
+      const mitigationHint = document.getElementById('mitigationHint');
+
+      if (isDrifted) {
+        statusBadge.textContent = 'DRIFT DETECTED';
+        statusBadge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/40 animate-pulse';
+        mitigationBox.className = 'rounded-lg p-3 border transition-all bg-red-500/10 border-red-500/40';
+        mitigationBtn.textContent = 'Apply AI Mitigation';
+        mitigationBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20';
+        savingsValue.textContent = `${brewery.perBatchRisk} AT RISK`;
+        savingsValue.className = 'text-sm font-mono font-bold text-red-600 dark:text-red-400';
+        mitigationHint.textContent = 'Unadjusted adjunct variance will miss terminal gravity. Click Apply AI Mitigation to lock Golden Curve.';
+      } else {
+        statusBadge.textContent = 'Standardized · Locked';
+        statusBadge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
+        mitigationBox.className = 'rounded-lg p-3 border transition-all bg-emerald-500/10 border-emerald-500/30';
+        mitigationBtn.textContent = 'AI Mitigation: ON';
+        mitigationBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm';
+        savingsValue.textContent = brewery.savingsRange;
+        savingsValue.className = 'text-base font-mono font-bold text-emerald-600 dark:text-emerald-400';
+        mitigationHint.textContent = 'Predicted trajectory is actively compensated back onto the Golden Curve.';
+      }
+
+      const alertsEl = document.getElementById('alertsContainer');
+      const liveDriftCard = isDrifted ? `
+        <div class="rounded-lg border border-red-500/50 bg-red-500/10 p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-red-500 text-white">URGENT DRIFT</span>
+            <span class="text-[10px] font-mono text-red-500 dark:text-red-400">Live Simulation</span>
+          </div>
+          <p class="text-xs font-bold text-red-700 dark:text-red-300">Adjunct Kinetic Deviation Detected</p>
+          <p class="text-[11px] text-slate-700 dark:text-slate-300 mt-1">Predicted attenuation cone diverging from Golden Curve. Toggle <strong>Apply AI Mitigation</strong> above to auto-correct.</p>
+        </div>
+      ` : '';
+
+      const cardsHtml = r.alerts.map(a => {
+        const isWarn = a.type === 'warning';
+        const pillCls = isWarn
+          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30'
+          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+        const pillTxt = isWarn ? 'WARNING' : 'PREVENTED';
+        return `
+          <div class="rounded-lg border border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120] p-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${pillCls}">${pillTxt}</span>
+              <span class="text-[10px] font-mono text-slate-400">Root Cause AI</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-900 dark:text-white">${a.title}</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1"><strong class="text-slate-700 dark:text-slate-300">Cause:</strong> ${a.cause}</p>
+            <p class="text-[11px] text-cyan-700 dark:text-cyan-400 mt-1"><strong class="text-slate-700 dark:text-slate-300">Action:</strong> ${a.action}</p>
+          </div>
+        `;
+      }).join('');
+
+      alertsEl.innerHTML = liveDriftCard + cardsHtml;
+    }
+
+    function renderSpecs() {
+      const r = getRecipe();
+      const el = document.getElementById('specContent');
+
+      if (state.selectedSpecTab === 'intake') {
+        const i = r.specs.intake;
+        el.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
+              <span class="text-[10px] text-slate-400 block">Lot Identifier</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-white">${i.lotId}</span>
+            </div>
+            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
+              <span class="text-[10px] text-slate-400 block">Batch Variance</span>
+              <span class="font-mono font-semibold text-amber-600 dark:text-amber-400">${i.variance}</span>
+            </div>
+            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
+              <span class="text-[10px] text-slate-400 block">Intake Reading</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-white">${i.brix}</span>
+            </div>
+            <div class="rounded-lg bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200 dark:border-[#1E293B]">
+              <span class="text-[10px] text-slate-400 block">AI Compensation</span>
+              <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${i.compensation}</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed pt-1">${i.note}</p>
+        `;
+      } else if (state.selectedSpecTab === 'envelope') {
+        const e = r.specs.envelope;
+        el.innerHTML = `
+          <div class="space-y-1.5 font-mono text-[11px]">
+            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Min/Max pH Band</span><span class="font-semibold text-slate-900 dark:text-white">${e.phRange}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">DO Ceiling</span><span class="font-semibold text-slate-900 dark:text-white">${e.doCeiling}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Attenuation Band</span><span class="font-semibold text-emerald-600 dark:text-emerald-400">${e.attenuation}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Lag Phase</span><span class="font-semibold text-slate-900 dark:text-white">${e.lagPhase}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500">Peak Attenuation Rate</span><span class="font-semibold text-cyan-600 dark:text-cyan-400">${e.peakRate}</span></div>
+            <div class="flex justify-between py-1.5"><span class="text-slate-500">Terminal Gravity</span><span class="font-semibold text-amber-600 dark:text-amber-400">${e.terminalG}</span></div>
+          </div>
+        `;
+      } else {
+        const probes = [
+          { name: 'Inline Specific Gravity', status: 'Online · 1Hz' },
+          { name: 'Tri-Clamp PT100 Temp', status: 'Online · ±0.05°C' },
+          { name: 'Inline Industrial pH', status: 'Online · Calibrated' },
+          { name: 'Optical Dissolved O₂', status: 'Online · ppb' },
+          { name: 'CO₂ Mass Flow Meter', status: 'Online · L/min' }
+        ];
+        el.innerHTML = `
+          <div class="space-y-1.5">
+            ${probes.map(p => `
+              <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#1E293B]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="font-medium text-slate-800 dark:text-slate-200">${p.name}</span>
+                </div>
+                <span class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">${p.status}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 p-2.5 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-dot flex-shrink-0"></span>
+            <span class="text-[11px] font-mono text-cyan-700 dark:text-cyan-300">Local Edge / On-Prem Golden Curve Sync Active</span>
+          </div>
+        `;
+      }
+    }
+
+    function buildSensorMarkup(isExpanded = false) {
+      const r = getRecipe();
+      const s = r.sensors;
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+
+      const liveTemp = (isDrifted ? r.kpis.temp - 0.7 : r.kpis.temp).toFixed(1);
+      const livePH = (isDrifted ? r.kpis.ph + 0.09 : r.kpis.ph).toFixed(2);
+      const liveDO = isDrifted ? r.kpis.doPpb + 19 : r.kpis.doPpb;
+      const co2Flow = isDrifted ? s.co2FlowDrift : s.co2FlowNormal;
+      const co2Mass = isDrifted ? s.co2MassDrift : s.co2MassNormal;
+
+      const dotNormal = 'bg-emerald-500';
+      const dotWarn = 'bg-amber-500';
+      const dotDrift = 'bg-red-500 animate-pulse';
+
+      const tile = (name, reading, sub, badge, statusDot, alertBorder = false) => `
+        <div class="rounded-lg border ${alertBorder ? 'border-red-500/50 bg-red-500/5' : 'border-slate-200 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0B1120]'} p-2.5 flex flex-col justify-between gap-1">
+          <div class="flex items-start justify-between gap-1.5">
+            <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">${name}</span>
+            <span class="w-2 h-2 rounded-full flex-shrink-0 mt-0.5 ${statusDot}"></span>
+          </div>
+          <div class="font-mono ${isExpanded ? 'text-base' : 'text-sm'} font-bold text-slate-900 dark:text-white leading-tight">${reading}</div>
+          <div class="flex items-center justify-between gap-1 text-[10px] font-mono">
+            <span class="text-slate-500 dark:text-slate-400 truncate">${sub}</span>
+            <span class="${alertBorder ? 'text-red-500 font-semibold' : 'text-cyan-600 dark:text-cyan-400'} whitespace-nowrap">${badge}</span>
+          </div>
+        </div>
+      `;
+
+      const grid4 = isExpanded ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5' : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+      const grid2 = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+      return `
+        <!-- Group 1: Inline / In-Tank Continuous Probes -->
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Inline / In-Tank Continuous Probes</p>
+          <div class="${grid4}">
+            ${tile('Tilt Pro Wireless Hydrometer', `${r.kpis.gravityP.toFixed(1)} °P`, `SG ${r.kpis.sg} · Aux ${s.tiltAuxTemp}`, isDrifted ? 'Stall Risk' : 'Live 1Hz', isDrifted ? dotWarn : dotNormal, false)}
+            ${tile('Omega/IFM Tri-Clamp Pt100 RTD', `${liveTemp} °C`, `Target ${r.kpis.tempTarget}`, isDrifted ? '-0.7°C Drift' : 'Locked', isDrifted ? dotDrift : dotNormal, isDrifted)}
+            ${tile('Endress+Hauser Orbisint CPS11/12', `${livePH} pH`, `${r.specs.envelope.phRange}`, isDrifted ? '+0.09 pH' : 'In Band', isDrifted ? dotWarn : dotNormal, false)}
+            ${tile('Sensirion SFM3000-200C', `${co2Flow}`, `${co2Mass} CO₂`, isDrifted ? 'Flow Drop!' : 'Nominal', isDrifted ? dotDrift : dotNormal, isDrifted)}
+          </div>
+        </div>
+
+        <!-- Group 2 & 3 Side-by-Side: At-Tank Verification + Pre-Brew Intake Lab -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">At-Tank Verification &amp; Dissolved O₂</p>
+            <div class="${grid2}">
+              ${tile('Anton Paar EasyDens', `${r.kpis.gravityP.toFixed(1)} °P`, `SG ${r.kpis.sg}`, `Δ ${s.easyDensDelta}`, dotNormal, false)}
+              ${tile('Hanna HI98193 Portable DO', `${liveDO} ppb`, `Max ${r.kpis.doMax}`, isDrifted ? 'O₂ Spike!' : 'Safe', isDrifted ? dotDrift : dotNormal, isDrifted)}
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Pre-Brew Intake Lab (Lot Profiling)</p>
+            <div class="${grid2}">
+              ${tile('Hanna HI96841 Refractometer', `${s.refractometerVal}`, `${s.refractometerNote}`, 'Profiled', dotNormal, false)}
+              ${tile('Hanna HI981032 Foodcare pH', `${s.intakePhVal}`, `${s.intakePhNote}`, 'Verified', dotNormal, false)}
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge Hardware Footer Bar -->
+        <div class="rounded-lg border border-cyan-500/30 bg-cyan-500/5 dark:bg-cyan-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+            <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">Edge Telemetry Bridge</span>
+            <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">(ESP32 / RPi CM4 · Tri-Clamp Gateway)</span>
+          </div>
+          <span class="text-[10px] font-mono text-cyan-700 dark:text-cyan-300">MQTT Encrypted · Local Buffer Ready · 0 unsynced · CIP Sealed</span>
+        </div>
+      `;
+    }
+
+    function renderSensorWindow() {
+      const r = getRecipe();
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+
+      document.getElementById('sensorWindowTank').textContent = `${r.tank} · ${r.name}`;
+      document.getElementById('modalSensorSubtitle').textContent = `${r.tank} · ${r.name} · ${r.lotId}`;
+
+      const badge = document.getElementById('sensorHealthBadge');
+      const pulse = document.getElementById('sensorWindowPulse');
+      if (isDrifted) {
+        badge.textContent = '9/9 Online · 3 Alerts';
+        badge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/35';
+        pulse.className = 'w-2 h-2 rounded-full bg-red-500 pulse-dot';
+      } else {
+        badge.textContent = '9/9 Online';
+        badge.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
+        pulse.className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-dot';
+      }
+
+      document.getElementById('compactSensorContent').innerHTML = buildSensorMarkup(false);
+      document.getElementById('modalSensorContent').innerHTML = buildSensorMarkup(true);
+    }
+
+    function renderChart() {
+      const r = getRecipe();
+      const s = r.series[state.metric];
+      const isDark = getIsDark();
+      const isDrifted = state.driftSimulated && !state.aiMitigationOn;
+
+      // Update cone legend
+      const coneSwatch = document.getElementById('coneLegendSwatch');
+      const coneLabel = document.getElementById('coneLegendLabel');
+      if (isDrifted) {
+        coneSwatch.className = 'w-3.5 h-3 rounded-sm bg-red-500/25 border border-red-500/60';
+        coneLabel.textContent = 'Unadjusted Drift Cone (Off-Spec Risk)';
+      } else {
+        coneSwatch.className = 'w-3.5 h-3 rounded-sm bg-emerald-500/25 border border-emerald-500/50';
+        coneLabel.textContent = 'AI-Standardized Prediction Band';
+      }
+
+      // Slice data based on timeRange
+      let startIdx = 0;
+      let endIdx = r.hours.length;
+      if (state.timeRange === '24h') {
+        startIdx = Math.max(0, r.currentIdx - 2);
+        endIdx = Math.min(r.hours.length, r.currentIdx + 3);
+      } else if (state.timeRange === '7d') {
+        startIdx = 0;
+        endIdx = Math.min(r.hours.length, r.currentIdx + 4);
+      }
+
+      const labels = r.hours.slice(startIdx, endIdx).map(h => `Hr ${h}`);
+      const goldenData = s.golden.slice(startIdx, endIdx);
+      const actualData = s.actual.slice(startIdx, endIdx);
+      const upperBand = (isDrifted ? s.driftHigh : s.mitHigh).slice(startIdx, endIdx);
+      const lowerBand = (isDrifted ? s.driftLow : s.mitLow).slice(startIdx, endIdx);
+
+      const bandBg = isDrifted ? 'rgba(239, 68, 68, 0.20)' : 'rgba(16, 185, 129, 0.18)';
+      const bandBorder = isDrifted ? 'rgba(239, 68, 68, 0.65)' : 'rgba(16, 185, 129, 0.55)';
+      const gridColor = isDark ? 'rgba(30, 41, 59, 0.8)' : 'rgba(226, 232, 240, 0.9)';
+      const tickColor = isDark ? '#94A3B8' : '#64748B';
+
+      const ctx = document.getElementById('goldenCurveChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Golden Curve (Target)',
+              data: goldenData,
+              borderColor: '#F59E0B',
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              tension: 0.35,
+              fill: false,
+              order: 2
+            },
+            {
+              label: 'Actual Tank Telemetry',
+              data: actualData,
+              borderColor: '#06B6D4',
+              backgroundColor: '#06B6D4',
+              borderWidth: 3,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              tension: 0.3,
+              fill: false,
+              order: 1
+            },
+            {
+              label: isDrifted ? 'Drift Cone (Upper)' : 'AI Prediction (Upper)',
+              data: upperBand,
+              borderColor: bandBorder,
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0,
+              tension: 0.35,
+              fill: false,
+              order: 3
+            },
+            {
+              label: isDrifted ? 'Drift Cone (Lower)' : 'AI Prediction (Lower)',
+              data: lowerBand,
+              borderColor: bandBorder,
+              backgroundColor: bandBg,
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0,
+              tension: 0.35,
+              fill: '-1', // Fill between Lower and Upper band
+              order: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+              titleColor: isDark ? '#F8FAFC' : '#0F172A',
+              bodyColor: isDark ? '#CBD5E1' : '#334155',
+              borderColor: isDark ? '#334155' : '#CBD5E1',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.parsed.y === null) return null;
+                  return `${ctx.dataset.label}: ${ctx.parsed.y} ${s.unit}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor, drawBorder: false },
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            y: {
+              grid: { color: gridColor, drawBorder: false },
+              ticks: {
+                color: tickColor,
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (val) => `${val} ${s.unit}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFleetOverview() {
+      const brewery = BREWERIES[state.brewery];
+      document.getElementById('fleetBreweryName').textContent = `${brewery.name} — 8 Active Cellar Tanks`;
+
+      const primaryTanks = RECIPES.map(r => ({
+        tank: r.tank,
+        name: r.name,
+        lotId: r.lotId,
+        day: r.day,
+        totalDays: r.totalDays,
+        plato: `${r.kpis.gravityP.toFixed(1)} °P`,
+        temp: `${r.kpis.temp.toFixed(1)} °C`,
+        match: r.id === state.selectedRecipeId && state.driftSimulated && !state.aiMitigationOn ? r.driftedMatch : r.mitigatedMatch,
+        status: r.id === state.selectedRecipeId && state.driftSimulated && !state.aiMitigationOn ? 'Drift Watch' : 'Standardized',
+        mitigation: r.alerts[0].title,
+        linkRecipeId: r.id
+      }));
+
+      const allTanks = [...primaryTanks, ...EXTRA_FLEET_TANKS].sort((a, b) => a.tank.localeCompare(b.tank));
+
+      document.getElementById('fleetGrid').innerHTML = allTanks.map(t => {
+        const pct = Math.min(100, Math.round((t.day / t.totalDays) * 100));
+        const isWarn = t.status === 'Drift Watch';
+        const badgeCls = isWarn
+          ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/35'
+          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+
+        return `
+          <div onclick="jumpFromFleet('${t.linkRecipeId}')" class="rounded-xl border border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#111827] hover:border-cyan-500/60 p-4 transition-all cursor-pointer flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">${t.tank}</span>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${t.status}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mt-2.5">${t.name}</h3>
+              <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.lotId} · Day ${t.day}/${t.totalDays}</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between font-mono text-xs">
+                <span class="text-slate-500 dark:text-slate-400">${t.plato} · ${t.temp}</span>
+                <span class="font-bold ${isWarn ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'}">${t.match.toFixed(1)}% Match</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${isWarn ? 'bg-red-500' : 'bg-gradient-to-r from-cyan-500 to-amber-500'}" style="width: ${pct}%"></div>
+              </div>
+              <p class="text-[11px] text-cyan-700 dark:text-cyan-400 truncate pt-1">⚡ ${t.mitigation}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAll() {
+      renderRecipeList();
+      renderKPIs();
+      renderCheckpoints();
+      renderActionPrevention();
+      renderSpecs();
+      renderSensorWindow();
+      renderChart();
+      renderFleetOverview();
+
+      // Update Simulate Drift button appearance
+      const driftBtn = document.getElementById('simulateDriftBtn');
+      const driftLbl = document.getElementById('simulateDriftLabel');
+      if (state.driftSimulated) {
+        driftBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/50';
+        driftLbl.textContent = 'Drift Active (Reset)';
+      } else {
+        driftBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border-amber-500/40';
+        driftLbl.textContent = 'Simulate Adjunct Drift';
+      }
+    }
+
+    // =========================================================================
+    // 5. INTERACTION HANDLERS
+    // =========================================================================
+    window.selectRecipe = function(id) {
+      state.selectedRecipeId = id;
+      state.driftSimulated = false;
+      state.aiMitigationOn = true;
+      state.selectedCheckpointIdx = 2;
+      updateAll();
+    };
+
+    window.selectCheckpoint = function(idx) {
+      state.selectedCheckpointIdx = idx;
+      renderCheckpoints();
+    };
+
+    window.jumpFromFleet = function(recipeId) {
+      state.selectedRecipeId = recipeId;
+      toggleFleetView(false);
+      updateAll();
+    };
+
+    function toggleFleetView(forceState) {
+      state.fleetViewOpen = typeof forceState === 'boolean' ? forceState : !state.fleetViewOpen;
+      const tower = document.getElementById('controlTowerView');
+      const fleet = document.getElementById('fleetOverviewView');
+      const btnLabel = document.getElementById('fleetToggleLabel');
+
+      if (state.fleetViewOpen) {
+        tower.classList.add('hidden');
+        fleet.classList.remove('hidden');
+        fleet.classList.add('flex');
+        btnLabel.textContent = 'Single-Tank Control Tower';
+        renderFleetOverview();
+      } else {
+        fleet.classList.add('hidden');
+        fleet.classList.remove('flex');
+        tower.classList.remove('hidden');
+        btnLabel.textContent = 'Multi-Tank Fleet Overview';
+        renderChart();
+      }
+    }
+
+    // Wire up DOM events
+    document.getElementById('brewerySelect').addEventListener('change', (e) => {
+      state.brewery = e.target.value;
+      updateAll();
+    });
+
+    document.querySelectorAll('.range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.timeRange = btn.dataset.range;
+        document.querySelectorAll('.range-btn').forEach(b => {
+          b.className = 'range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+        btn.className = 'range-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+        renderChart();
+      });
+    });
+
+    document.querySelectorAll('.metric-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.metric = btn.dataset.metric;
+        document.querySelectorAll('.metric-btn').forEach(b => {
+          b.className = 'metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+        btn.className = 'metric-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+        renderChart();
+      });
+    });
+
+    document.querySelectorAll('.spec-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedSpecTab = btn.dataset.spec;
+        document.querySelectorAll('.spec-tab').forEach(b => {
+          b.className = 'spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+        btn.className = 'spec-tab px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+        renderSpecs();
+      });
+    });
+
+    document.getElementById('simulateDriftBtn').addEventListener('click', () => {
+      if (!state.driftSimulated) {
+        state.driftSimulated = true;
+        state.aiMitigationOn = false; // Show the unmitigated drift cone immediately
+      } else {
+        state.driftSimulated = false;
+        state.aiMitigationOn = true;
+      }
+      if (state.fleetViewOpen) toggleFleetView(false);
+      updateAll();
+    });
+
+    document.getElementById('mitigationToggleBtn').addEventListener('click', () => {
+      state.aiMitigationOn = !state.aiMitigationOn;
+      updateAll();
+    });
+
+    document.getElementById('fleetToggleBtn').addEventListener('click', () => toggleFleetView());
+    document.getElementById('backToControlBtn').addEventListener('click', () => toggleFleetView(false));
+
+    // Pop-Out Sensor Telemetry Modal handlers
+    const sensorModal = document.getElementById('sensorModalOverlay');
+    document.getElementById('popOutSensorsBtn').addEventListener('click', () => {
+      renderSensorWindow();
+      sensorModal.classList.remove('hidden');
+      sensorModal.classList.add('flex');
+    });
+    document.getElementById('closeSensorModalBtn').addEventListener('click', () => {
+      sensorModal.classList.add('hidden');
+      sensorModal.classList.remove('flex');
+    });
+    sensorModal.addEventListener('click', (e) => {
+      if (e.target === sensorModal) {
+        sensorModal.classList.add('hidden');
+        sensorModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      renderChart();
+    });
+
+    // Live "Synced Xs ago" counter
+    let syncSec = 4;
+    setInterval(() => {
+      syncSec = syncSec >= 8 ? 1 : syncSec + 1;
+      const el = document.getElementById('syncSeconds');
+      if (el) el.textContent = syncSec;
+    }, 1000);
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAll();
+    });
+  </script>
+</body>
+</html>
